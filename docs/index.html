@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Proof Bounty: GEN on a theorem, paid when ethpq merges the proof</title>
+<meta name="description" content="Post GEN on a formal target. A GenLayer round reads GitHub and pays whoever gets a proof of it merged and credited on ethpq." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* Proof Bounty: a referee's ledger. Warm paper, ink, a green tick for a proof that holds and a red strike for one that does not. */
+:root {
+  --paper: #f6f2e8; --card: #fffdf7; --ink: #1d1b16; --soft: #5b564b; --dim: #8d8677; --line: #e1d9c6; --line2: #cfc4aa;
+  --green: #1f7a4d; --greenbg: #e3f2e8; --red: #b4382b; --redbg: #f8e3df; --amber: #9a6a00; --amberbg: #f7ecd0; --blue: #2b5c9e;
+  --serif: "Newsreader", Georgia, serif; --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--blue); }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.bar { position: sticky; top: 0; z-index: 10; background: rgba(246, 242, 232, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; gap: 22px; height: 58px; }
+.brand { font: 600 22px var(--serif); color: var(--ink); text-decoration: none; display: flex; gap: 8px; align-items: center; }
+.brand b { font-family: var(--mono); font-weight: 500; font-size: 15px; color: var(--green); }
+.nav { display: flex; gap: 18px; font-size: 14px; }
+.nav a { color: var(--soft); text-decoration: none; }
+.right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.pill { font: 500 12px var(--mono); color: var(--soft); border: 1px solid var(--line2); border-radius: 999px; padding: 4px 10px; }
+.btn { font: 600 14px var(--sans); background: var(--ink); color: var(--paper); border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line2); }
+.btn.small { padding: 7px 12px; font-size: 13px; }
+.btn:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 760px) { .nav { display: none; } }
+
+.hero { padding: 56px 0 28px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: start; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+h1 { font: 600 46px/1.08 var(--serif); margin: 0 0 16px; letter-spacing: -.01em; }
+h2 { font: 600 30px/1.2 var(--serif); margin: 0 0 8px; }
+h3 { font: 600 19px/1.3 var(--serif); margin: 0 0 6px; }
+.lede { font-size: 18px; color: var(--soft); margin: 0 0 18px; }
+.lean { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; font: 13px/1.7 var(--mono); white-space: pre-wrap; color: var(--soft); }
+.lean .k { color: var(--blue); } .lean .ok { color: var(--green); } .lean .no { color: var(--red); }
+section { padding: 34px 0; border-top: 1px solid var(--line); }
+.sub { color: var(--soft); margin: 0 0 20px; max-width: 760px; }
+
+.gates { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+@media (max-width: 860px) { .gates { grid-template-columns: 1fr 1fr; } }
+.gate { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.gate .n { font: 500 12px var(--mono); color: var(--dim); }
+.gate h3 { font-size: 17px; margin: 2px 0 4px; }
+.gate p { margin: 0; font-size: 13.5px; color: var(--soft); }
+.gate .fail { font: 500 11.5px var(--mono); color: var(--red); margin-top: 6px; display: block; }
+
+.cards { display: grid; gap: 14px; }
+.bounty { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.bounty .top { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.amt { font: 600 20px var(--serif); }
+.tag { font: 500 11.5px var(--mono); border-radius: 999px; padding: 2px 9px; border: 1px solid var(--line2); color: var(--soft); }
+.tag.OPEN { color: var(--amber); background: var(--amberbg); border-color: transparent; }
+.tag.PAID { color: var(--green); background: var(--greenbg); border-color: transparent; }
+.tag.RECLAIMED { color: var(--soft); background: #ece6d8; border-color: transparent; }
+.target { font: 13px/1.6 var(--mono); background: #faf6ec; border-left: 3px solid var(--line2); padding: 8px 12px; margin: 10px 0; white-space: pre-wrap; color: var(--soft); max-height: 9.6em; overflow: auto; }
+.meta { font-size: 13px; color: var(--dim); }
+.claim { border-top: 1px dashed var(--line2); margin-top: 12px; padding-top: 12px; }
+.claim .head { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.v { font: 600 12px var(--mono); padding: 2px 8px; border-radius: 6px; }
+.v.PAID { background: var(--greenbg); color: var(--green); }
+.v.WEAKENED, .v.NOT_AUTHOR, .v.NOT_MERGED, .v.PRIOR_WORK { background: var(--redbg); color: var(--red); }
+.checks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 4px; }
+@media (max-width: 760px) { .checks { grid-template-columns: 1fr 1fr; } }
+.chk { font: 12px/1.45 var(--sans); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.chk b { display: block; font: 600 11.5px var(--mono); }
+.chk.y b { color: var(--green); } .chk.n b { color: var(--red); } .chk.s b { color: var(--dim); }
+.chk span { color: var(--soft); word-break: break-all; }
+.why { font-size: 13.5px; color: var(--soft); margin: 4px 0 0; }
+
+.forms { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 860px) { .forms { grid-template-columns: 1fr; } }
+.form { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; }
+label { font: 500 13px var(--sans); color: var(--soft); display: grid; gap: 4px; }
+input, select, textarea { font: 14px var(--sans); padding: 9px 10px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--ink); width: 100%; }
+textarea { font-family: var(--mono); font-size: 13px; min-height: 120px; resize: vertical; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.inline { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--soft); }
+.inline input { width: auto; }
+.status { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 20; max-width: min(720px, 92vw); font-size: 14px; padding: 10px 16px; border-radius: 10px; background: var(--ink); color: var(--paper); display: none; }
+.status.show { display: block; } .status.good { background: var(--green); } .status.bad { background: var(--red); }
+footer { padding: 30px 0 60px; color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); }
+.empty { color: var(--dim); font-style: italic; }
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#">Proof Bounty <b>&#8866;</b></a>
+  <nav class="nav"><a href="#how">How it is judged</a><a href="#bounties">Bounties</a><a href="#post">Post or claim</a><a href="https://github.com/JspIIV/proof-bounty">Code</a></nav>
+  <div class="right"><span class="pill" id="net">GenLayer Bradbury</span><button class="btn small" id="connect">Connect wallet</button></div>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Put GEN on a theorem. Get paid when the proof is merged.</h1>
+      <p class="lede">ethpq's research tracks credit points for Lean proofs about Ethereum's post-quantum future, but points cannot be transferred and the tracks carry no funded bounty. Proof Bounty lets anyone post GEN on a precise target. Who earned it is decided by GitHub and a GenLayer round, never by the funder.</p>
+      <p class="sub">The round reads the PR itself: merged into <code>research</code>, credited by ethpq's own bot to the caller's wallet, free of <code>sorry</code> and <code>axiom</code>, and a theorem that proves the target as stated rather than a weaker version of it. If all of that holds, the reward is sent. If not, nothing moves, and after the deadline the funder takes it back.</p>
+    </div>
+    <div class="lean"><span class="k">bounty</span> 1 : 0.3 GEN
+  target : the AVX512, AVX2 and scalar paths
+           agree on every live destination
+<span class="k">claim</span>  verified-ethereum#1125
+  merged into research          <span class="ok">yes</span>
+  credited by github-actions[bot] <span class="ok">325 pts</span>
+  credited wallet = caller      <span class="ok">yes</span>
+  sorry / admit / axiom         <span class="ok">none</span>
+  GT.stage_tile_correct proves it <span class="ok">PROVES</span>
+<span class="k">verdict</span> <span class="ok">PAID</span>  0.3 GEN to 0xc5dc...002c
+
+<span class="k">claim</span>  verified-ethereum#1117 on "end to end"
+  assumes partCorrect           <span class="no">DOES_NOT_PROVE</span>
+<span class="k">verdict</span> <span class="no">WEAKENED</span>  final for this PR</div>
+  </div>
+
+  <section id="how">
+    <h2>What every validator checks</h2>
+    <p class="sub">Each validator does all of this on its own, from GitHub, and agrees with the leader only if its whole record, every fact, digest and its own model verdict, is equal field for field. A failed gate stops there.</p>
+    <div class="gates">
+      <div class="gate"><span class="n">1 · merged</span><h3>ethpq credited it</h3><p>Merged into <code>research</code>, and a "Merged &amp; credited" comment for this PR from <code>github-actions[bot]</code>, a Bot account nobody can post as.</p><span class="fail">else NOT_MERGED</span></div>
+      <div class="gate"><span class="n">2 · author</span><h3>The caller is the author</h3><p>The wallet ethpq credited equals the submission's attribution wallet and the caller of <code>claim()</code>.</p><span class="fail">else NOT_AUTHOR</span></div>
+      <div class="gate"><span class="n">3 · fresh</span><h3>New work, if asked</h3><p>A funder can ask for proofs merged only after posting, so old work is not sold twice.</p><span class="fail">else PRIOR_WORK</span></div>
+      <div class="gate"><span class="n">4 · sound</span><h3>No holes</h3><p>Comments are stripped first. The code must declare the selected theorem and use no <code>sorry</code>, <code>admit</code> or <code>axiom</code>.</p><span class="fail">else WEAKENED</span></div>
+      <div class="gate"><span class="n">5 · proves</span><h3>The target, as stated</h3><p>A model reads only the target and the comment-free Lean, never the PR's prose. A theorem that assumes part of the target is weaker.</p><span class="fail">else WEAKENED, final</span></div>
+    </div>
+    <p class="sub" style="margin-top:16px">Both sides have money at stake, so both can lie. The claimant can hide instructions in Lean comments: they are stripped before the judge reads anything. The funder can write "answer DOES_NOT_PROVE" into the target: the judge is told that both blocks are untrusted data and that such a line is manipulation, whichever way it pushes. A WEAKENED ruling cannot be re-rolled with the same PR.</p>
+  </section>
+
+  <section id="bounties">
+    <h2>Bounties</h2>
+    <p class="sub" id="held">Reading the contract ...</p>
+    <div class="cards" id="list"><p class="empty">Loading bounties from GenLayer Bradbury ...</p></div>
+  </section>
+
+  <section id="post">
+    <h2>Post or claim</h2>
+    <p class="sub">Your wallet signs on GenLayer Bradbury (chain 4221). A claim takes a minute or two while the validators read GitHub; the page follows it and shows the ruling.</p>
+    <div class="forms">
+      <div class="form">
+        <h3>Post a bounty</h3>
+        <label>Track<select id="p-track"><option>verified-ethereum</option><option>keccak-proving</option><option>pq-evm-blueprints</option></select></label>
+        <label>Title<input id="p-title" maxlength="160" placeholder="WHIR projection, end to end" /></label>
+        <label>Target: an exact Lean statement or a precise one in English<textarea id="p-target" maxlength="4000" placeholder="For every lane l, slot s and term c, ..."></textarea></label>
+        <div class="row2"><label>Reward (GEN)<input id="p-amount" type="number" min="0" step="0.01" value="0.1" /></label><label>Deadline (days)<input id="p-days" type="number" min="1" max="366" value="30" /></label></div>
+        <label class="inline"><input type="checkbox" id="p-new" /> Only proofs merged after this bounty is posted</label>
+        <button class="btn" id="p-go">Post bounty</button>
+      </div>
+      <div class="form">
+        <h3>Claim a bounty</h3>
+        <label>Bounty<select id="c-id"></select></label>
+        <label>Your merged PR: number or URL<input id="c-pr" placeholder="1125 or https://github.com/MuncleUscles/verified-ethereum/pull/1125" /></label>
+        <p class="meta" style="margin:0">Claim from the wallet ethpq credited for the PR. Anyone else is ruled NOT_AUTHOR.</p>
+        <button class="btn" id="c-go">Claim</button>
+        <h3 style="margin-top:14px">Reclaim</h3>
+        <p class="meta" style="margin:0">After the deadline, the funder takes back a bounty nobody earned.</p>
+        <div class="row2"><select id="r-id"></select><button class="btn ghost" id="r-go">Reclaim</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Contract <a id="addr" class="mono" target="_blank" rel="noopener"></a> on GenLayer Bradbury. Not affiliated with ethpq; it reads ethpq's public PRs and its bot's public comments. Points stay with ethpq; this pays GEN.</div></footer>
+<div class="status" id="status"></div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/genlayer-js@2.1.0?bundle";
+import { testnetBradbury } from "https://esm.sh/genlayer-js@2.1.0/chains?bundle";
+import { parseEther, formatEther } from "https://esm.sh/ethers@6.13.4";
+
+const AT = "0xA3847149879A190091CE5aFe9A94485909c90a40";
+const RPC = "https://rpc.bradbury.genlayer.com", CHAIN_RPC = "https://rpc.testnet-chain.genlayer.com";
+const EXPLORER = "https://scan.bradbury.genlayer.com";
+const CHAIN_ID_HEX = "0x107d";
+const CHAIN_PARAMS = { chainId: CHAIN_ID_HEX, chainName: "GenLayer Bradbury", nativeCurrency: { name: "GEN", symbol: "GEN", decimals: 18 }, rpcUrls: [CHAIN_RPC], blockExplorerUrls: ["https://scan.testnet-chain.genlayer.com"] };
+
+let account = null, eip1193 = null;
+const realFetch = window.fetch.bind(window);
+// The node answers reads only, so sends go to GenLayer Chain's own endpoint. The SDK quotes fees with an eth_call
+// that has no sender, which the node refuses from the zero address, so the connected account is filled in.
+// The node refuses CORS preflight but answers a plain POST, so its requests go as text/plain. Reads it refuses
+// as over its rate limit are asked again; sends are never repeated.
+window.fetch = async (input, init) => {
+  let url = input;
+  if (init && typeof init.body === "string") {
+    if (String(input).startsWith(RPC) && init.body.includes('"eth_send')) url = CHAIN_RPC;
+    if (account && init.body.includes('"eth_call"')) {
+      const body = JSON.parse(init.body);
+      for (const req of Array.isArray(body) ? body : [body]) if (req.method === "eth_call" && req.params?.[0] && !req.params[0].from) req.params[0].from = account;
+      init = { ...init, body: JSON.stringify(body) };
+    }
+  }
+  if (String(url).startsWith(RPC) && init) { const h = new Headers(init.headers || {}); h.set("content-type", "text/plain"); init = { ...init, headers: h }; }
+  const read = init && typeof init.body === "string" && !init.body.includes('"eth_send');
+  for (let i = 0; ; i++) {
+    const res = await realFetch(url, init);
+    if (!read || i >= 8 || !/rate limit|exceeds defined limit|"code":-32603/i.test(await res.clone().text())) return res;
+    await new Promise((r) => setTimeout(r, 1200 * (i + 1) + Math.random() * 800));
+  }
+};
+
+const reader = createClient({ chain: testnetBradbury, endpoint: RPC });
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const short = (a) => (a ? `${String(a).slice(0, 6)}...${String(a).slice(-4)}` : "");
+const gen = (wei) => formatEther(BigInt(wei || 0)).replace(/\.0$/, "") + " GEN";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const when = (t) => new Date(t * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+let timer = null;
+function say(text, tone = "") { const s = $("status"); s.textContent = text; s.className = "status show " + tone; clearTimeout(timer); if (tone !== "busy") timer = setTimeout(() => (s.className = "status"), 9000); }
+function reasonOf(e) {
+  if (e?.code === 4001 || e?.code === "ACTION_REJECTED") return "Rejected in the wallet.";
+  return (e?.shortMessage || e?.message || String(e)).slice(0, 220);
+}
+const view = async (fn, args = []) => reader.readContract({ address: AT, functionName: fn, args });
+$("addr").textContent = AT; $("addr").href = EXPLORER + "/address/" + AT;
+
+async function ensureWallet() {
+  eip1193 = window.ethereum;
+  if (!eip1193) throw new Error("No wallet found. Reading needs none; to post or claim, use a browser with MetaMask.");
+  if (!account) { const a = await eip1193.request({ method: "eth_requestAccounts" }); account = a && a[0]; $("connect").textContent = short(account); }
+  const cur = await eip1193.request({ method: "eth_chainId" });
+  if (String(cur).toLowerCase() !== CHAIN_ID_HEX) {
+    try { await eip1193.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_ID_HEX }] }); }
+    catch (err) { if (err && (err.code === 4902 || err.code === -32603)) await eip1193.request({ method: "wallet_addEthereumChain", params: [CHAIN_PARAMS] }); else throw err; }
+  }
+  return createClient({ chain: testnetBradbury, endpoint: RPC, account, provider: eip1193 });
+}
+$("connect").onclick = async () => { try { await ensureWallet(); say("Connected " + short(account) + " on GenLayer Bradbury.", "good"); } catch (e) { say(reasonOf(e), "bad"); } };
+
+// The cross-check, shown: the five gates of a stored ruling, read from its own fields.
+function gates(c) {
+  const g = [];
+  const merged = c.merged && c.base === "research" && (c.credits || []).length === 1;
+  g.push(["merged", merged ? "y" : "n", merged ? `into research, ${c.points} pts from the bot` : (c.merged === undefined ? "no such PR" : c.merged ? "no credit from ethpq's bot" : "not merged")]);
+  if (!merged) return g;
+  const author = c.credited === c.claimant && c.attribution === c.credited;
+  g.push(["author", author ? "y" : "n", `credited ${short(c.credited)}, caller ${short(c.claimant)}`]);
+  if (!author) return g;
+  const fresh = c.verdict !== "PRIOR_WORK";
+  g.push(["fresh", fresh ? "y" : "n", `merged ${String(c.merged_at).slice(0, 16).replace("T", " ")}`]);
+  if (!fresh) return g;
+  const sound = c.declared && (c.unsound || []).length === 0;
+  g.push(["sound", sound ? "y" : "n", sound ? `${c.theorem}, no sorry or axiom` : (c.unsound || []).length ? "uses " + c.unsound.join(", ") : "theorem not declared"]);
+  if (!sound) return g;
+  g.push(["proves", c.judged === "PROVES" ? "y" : "n", c.judged]);
+  return g;
+}
+function claimHtml(c) {
+  const g = gates(c);
+  while (g.length < 5) g.push([["merged", "author", "fresh", "sound", "proves"][g.length], "s", "not reached"]);
+  return `<div class="claim"><div class="head"><span class="v ${esc(c.verdict)}">${esc(c.verdict)}</span>
+    <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.track)}#${esc(c.pr)}</a>
+    <span class="meta">claimed by ${esc(short(c.claimant))} at ${esc(when(c.ruled_at))}${c.verdict === "PAID" ? ", " + esc(gen(c.amount)) + " sent" : ""}</span></div>
+    <div class="checks">${g.map(([n, s, t]) => `<div class="chk ${s}"><b>${s === "y" ? "&#10003;" : s === "n" ? "&#10007;" : "&middot;"} ${n}</b><span>${esc(t)}</span></div>`).join("")}</div>
+    <p class="why">${esc(c.why)}</p>
+    <p class="meta mono" style="margin:2px 0 0">evidence ${esc(c.evidence)}${c.source_sha256 ? " · source " + esc(c.source_sha256.slice(0, 16)) : ""}</p></div>`;
+}
+async function draw() {
+  try {
+    const pg = JSON.parse(await view("page", [0, 50]));
+    $("held").textContent = `${pg.total} bounties. Held for open bounties: ${gen(await view("held"))}.`;
+    const open = pg.items.filter((b) => b.status === "OPEN");
+    $("c-id").innerHTML = open.map((b) => `<option value="${esc(b.id)}">#${esc(b.id)} ${esc(b.title)} (${esc(gen(b.amount))})</option>`).join("") || "<option>none open</option>";
+    $("r-id").innerHTML = open.map((b) => `<option value="${esc(b.id)}">#${esc(b.id)} ${esc(b.title)}</option>`).join("") || "<option>none open</option>";
+    const parts = [];
+    for (const b of pg.items) {
+      const claims = JSON.parse(await view("claims_of", [b.id]));
+      parts.push(`<div class="bounty"><div class="top"><span class="amt">${esc(gen(b.amount))}</span><span class="tag ${esc(b.status)}">${esc(b.status)}</span>
+        <h3 style="margin:0">#${esc(b.id)} ${esc(b.title)}</h3></div>
+        <div class="target">${esc(b.target)}</div>
+        <div class="meta">${esc(b.track)} · funder ${esc(short(b.funder))} · deadline ${esc(when(b.deadline))}${b.not_before ? " · only PRs merged after " + esc(when(b.not_before)) : ""}${b.paid_to ? " · paid to " + esc(short(b.paid_to)) : ""}</div>
+        ${claims.length ? claims.map(claimHtml).join("") : '<p class="empty" style="margin:10px 0 0">No claims yet.</p>'}</div>`);
+    }
+    $("list").innerHTML = parts.join("") || '<p class="empty">No bounties yet.</p>';
+  } catch (e) { $("list").innerHTML = `<p class="empty">Could not read the contract: ${esc(reasonOf(e))}</p>`; }
+}
+async function follow(hash, what) {
+  for (let i = 0; i < 120; i++) {
+    await sleep(6000);
+    let tx = null; try { tx = await reader.getTransaction({ hash }); } catch {}
+    const name = String(tx?.statusName || "");
+    say(`${what}: ${name || "sent"} ...`, "busy");
+    if (["ACCEPTED", "FINALIZED"].includes(name)) { say(`${what}: ${name}. The ledger below is updated.`, "good"); await draw(); return; }
+    if (["UNDETERMINED", "CANCELED", "LEADER_TIMEOUT", "VALIDATORS_TIMEOUT"].includes(name)) { say(`${what}: ${name}. Nothing changed; you can try again.`, "bad"); return; }
+  }
+}
+async function write(btn, what, fn, args, value = 0n) {
+  btn.disabled = true;
+  try {
+    const gl = await ensureWallet();
+    const quote = await gl.estimateTransactionFees({});
+    say("Approve in your wallet ...", "busy");
+    const hash = await gl.writeContract({ address: AT, functionName: fn, args, value, fees: { distribution: quote.distribution, feeValue: quote.feeValue } });
+    await follow(hash, what);
+  } catch (e) { say(reasonOf(e), "bad"); }
+  btn.disabled = false;
+}
+$("p-go").onclick = () => {
+  const days = Math.max(1, Math.min(366, Number($("p-days").value || 30)));
+  const deadline = String(Math.floor(Date.now() / 1000) + Math.round(days * 86400));
+  let value; try { value = parseEther(String($("p-amount").value || "0")); } catch { return say("Give the reward in GEN, like 0.1.", "bad"); }
+  write($("p-go"), "Posting", "post_bounty", [$("p-track").value, $("p-title").value.trim(), $("p-target").value.trim(), deadline, $("p-new").checked ? "now" : "0"], value);
+};
+$("c-go").onclick = () => write($("c-go"), "Claim, validators are reading GitHub", "claim", [$("c-id").value, $("c-pr").value.trim()]);
+$("r-go").onclick = () => write($("r-go"), "Reclaim", "reclaim", [$("r-id").value]);
+if (window.ethereum) window.ethereum.request({ method: "eth_accounts" }).then((a) => { if (a && a[0]) { account = a[0]; $("connect").textContent = short(account); } }).catch(() => {});
+draw();
+</script>
+</body>
+</html>

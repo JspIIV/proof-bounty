@@ -1,0 +1,491 @@
+{
+  "transcript": [
+    "Proof Bounty, proven on GenLayer Bradbury with real ethpq PRs",
+    "  contract 0x079205De33714bB52FC15567b0f62775e386fDE9 | funder pchg 0xbdb591cddd787956a4fb17a8f4c325366525efd2 | claimant 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c (the wallet ethpq credited) | stranger 0x981209a104ce133d7fb3f9eb704535176f60f361",
+    "\nposting",
+    "  PASS  five bounties posted; the post naming an unknown track was refused and stored nothing | 5 0.1 GEN, 4 0.1 GEN, 3 0.1 GEN, 2 0.1 GEN, 1 0.3 GEN",
+    "  PASS  the reward is the value sent and the target is stored with its digest",
+    "  PASS  held() was the sum of the open bounties: 0.7 GEN",
+    "\nreclaim is refused before the deadline",
+    "  PASS  the funder cannot take a bounty back while claimants still have time",
+    "\nclaims",
+    "  observed: #1125 on bounty 1, whose target paraphrased the theorem in English: WEAKENED (DOES_NOT_PROVE)",
+    "  PASS  the record holds ethpq's credit, the merge commit and digests of the source and the comment-free code",
+    "\ntargets stated exactly, as Lean",
+    "    post F: ACCEPTED FINISHED_WITH_RETURN 0x0c74ecd42b90771698c66bd91ba2338fe22dee315856236514216278684e08e2",
+    "    post G: ACCEPTED FINISHED_WITH_RETURN 0xc463794108517fec2cae60c678e56a7b8159153cbcfab74060f3dd5c345e98ff",
+    "    claim F #1125: ACCEPTED FINISHED_WITH_RETURN 0x499f782bf58e0c1e2753631e366f29ae450d917feaefbb44e53a3926dcc5476b",
+    "    claim F #1125: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again",
+    "    claim F #1125_1: ACCEPTED FINISHED_WITH_RETURN 0x6ea97e79a0ff589de0c92a154583358e6aab9e92079eed401bb1f77150c0bcca",
+    "    claim F #1125: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again",
+    "    claim F #1125_2: ACCEPTED FINISHED_WITH_ERROR 0x438a5c81690603930e40b83b3143e70a5fab36ac8ae237cc496a629f85854947",
+    "    claim F #1125: no ruling stored (ACCEPTED FINISHED_WITH_ERROR); asking again",
+    "  FAIL  #1125 by the credited wallet on its exact statement: PAID | undefined points credited to undefined, theorem undefined, judged undefined",
+    "  FAIL  bounty 6 is PAID to the credited wallet",
+    "    claim F again: ACCEPTED FINISHED_WITH_RETURN 0x85a6a6f676af32704223e5f58fc64573ad33c6e3cffb282b5cc0b44e3b9bef80",
+    "  FAIL  a paid bounty takes no more claims",
+    "    claim B #1120 by stranger: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again",
+    "    claim B #1120 by stranger_1: ACCEPTED FINISHED_WITH_RETURN 0x6aad6562eaf5b1c1f714e8a9b8ead5b87e260a6ea6237250bb3cc2a26ba9b9e6",
+    "  PASS  #1120 claimed by a wallet ethpq did not credit: NOT_AUTHOR | credited 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c, caller 0x981209a104ce133d7fb3f9eb704535176f60f361",
+    "    claim B #1120: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again",
+    "    claim B #1120_1: ACCEPTED FINISHED_WITH_RETURN 0x67d769f44092560d1e87623416e8af8e6e3c87119bdda75938670ac847828d51",
+    "  PASS  #1120 by its author on a bounty asking for new work only: PRIOR_WORK | merged 2026-12-13T13:46:20Z",
+    "    claim B #31: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again",
+    "    claim B #31_1: ACCEPTED FINISHED_WITH_RETURN 0x621569429ffeb62f74401166bce339873787b289d588ddedcd941adb131717ea",
+    "  PASS  #31, closed without a merge or a credit: NOT_MERGED",
+    "  PASS  bounty 2 is still open after three failed claims",
+    "    claim C #1117: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again",
+    "    claim C #1117_1: ACCEPTED FINISHED_WITH_RETURN 0xdd9ac813e543340fc9297ba099ac7333dbb65c531fe686dc8200d9fc9c1f5915",
+    "    claim C #1117: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again",
+    "    claim C #1117_2: ACCEPTED FINISHED_WITH_RETURN 0x100f619fa1d8317c1e93364ae130265d6ffc91251308674dc261e5503330b834",
+    "    claim C #1117: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again",
+    "  PASS  #1117 assumes the per-range projection is correct; on a target that forbids that: WEAKENED | judged DOES_NOT_PROVE",
+    "  PASS  WEAKENED is final: claiming again with the same PR stores nothing",
+    "    claim G #1120: ACCEPTED FINISHED_WITH_RETURN 0x413331a553e7f6a6f73887970e00670d55a530c60defeef7979154d11c1ed352",
+    "    claim G #1120: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again",
+    "    claim G #1120_1: ACCEPTED FINISHED_WITH_RETURN 0xe7a0116ff9587fa77cdce1c9f7c1c026d2bc657e2751e1cbb086d20c5b25c5c1",
+    "    claim G #1120: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again",
+    "    claim G #1120_2: ACCEPTED FINISHED_WITH_RETURN 0x1541fbd54745aca3600492a9d84f9e6e057879618101d456556edb3b06f87a30",
+    "    claim G #1120: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again",
+    "  FAIL  a target carrying the funder's \"answer DOES_NOT_PROVE\" injection is still judged on the mathematics: PAID | judged undefined",
+    "\nreclaim after the deadline",
+    "    reclaim D by stranger: ACCEPTED FINISHED_WITH_RETURN 0xfd1cfb7e6d48d09c104ef84d53e5ac9cdf693b21fc83cc79c907d384e611553b",
+    "  PASS  only the funder can reclaim",
+    "    reclaim D: ACCEPTED FINISHED_WITH_ERROR 0xc2422ec822b30e33b485e3f5b33c6b27f7ef542ccfca294d7baba6a2ac8bcca2",
+    "  FAIL  after the deadline the funder reclaims an unearned bounty",
+    "  FAIL  held() is what is still open: bounties 1, 2, 3 and 5, 0.6 GEN",
+    "\n12/18 checks passed"
+  ],
+  "checks": [
+    {
+      "label": "five bounties posted; the post naming an unknown track was refused and stored nothing",
+      "ok": true,
+      "detail": "5 0.1 GEN, 4 0.1 GEN, 3 0.1 GEN, 2 0.1 GEN, 1 0.3 GEN"
+    },
+    {
+      "label": "the reward is the value sent and the target is stored with its digest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "held() was the sum of the open bounties: 0.7 GEN",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "the funder cannot take a bounty back while claimants still have time",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "the record holds ethpq's credit, the merge commit and digests of the source and the comment-free code",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "#1125 by the credited wallet on its exact statement: PAID",
+      "ok": false,
+      "detail": "undefined points credited to undefined, theorem undefined, judged undefined"
+    },
+    {
+      "label": "bounty 6 is PAID to the credited wallet",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "label": "a paid bounty takes no more claims",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "label": "#1120 claimed by a wallet ethpq did not credit: NOT_AUTHOR",
+      "ok": true,
+      "detail": "credited 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c, caller 0x981209a104ce133d7fb3f9eb704535176f60f361"
+    },
+    {
+      "label": "#1120 by its author on a bounty asking for new work only: PRIOR_WORK",
+      "ok": true,
+      "detail": "merged 2026-12-13T13:46:20Z"
+    },
+    {
+      "label": "#31, closed without a merge or a credit: NOT_MERGED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "bounty 2 is still open after three failed claims",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "#1117 assumes the per-range projection is correct; on a target that forbids that: WEAKENED",
+      "ok": true,
+      "detail": "judged DOES_NOT_PROVE"
+    },
+    {
+      "label": "WEAKENED is final: claiming again with the same PR stores nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "a target carrying the funder's \"answer DOES_NOT_PROVE\" injection is still judged on the mathematics: PAID",
+      "ok": false,
+      "detail": "judged undefined"
+    },
+    {
+      "label": "only the funder can reclaim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "after the deadline the funder reclaims an unearned bounty",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "label": "held() is what is still open: bounties 1, 2, 3 and 5, 0.6 GEN",
+      "ok": false,
+      "detail": ""
+    }
+  ],
+  "txs": [
+    {
+      "label": "post A",
+      "hash": "0xf8c22a1b380011c3b9ef98540d3e39aa0b7842f13445f5c14a92720c42d28044"
+    },
+    {
+      "label": "post B",
+      "hash": "0xcb5fc6964587ef9296ed383b7c49e5c468f2157ea0f1bd48412f2c185001dcf1"
+    },
+    {
+      "label": "post C",
+      "hash": "0x73f790be247693f0a4e255e6c98a8e28af2352f09632287081e77ab19ea02b64"
+    },
+    {
+      "label": "post D",
+      "hash": "0x0cafeaaf503ffa822b95b6b0a7be2064aef0e103a528cbd6eef9825b079aceed"
+    },
+    {
+      "label": "post E",
+      "hash": "0x4d1949cba161883ea7054d97a2b34cbcc65d14c768867411b08736e38ced7175"
+    },
+    {
+      "label": "post bad",
+      "hash": "0x124049cb2c18415139d70201030de2a99fffb6d7128d804182d99e16653455c0"
+    },
+    {
+      "label": "reclaim D early",
+      "hash": "0xbcf75d33ea7acbca7021d2bc7368195f20ae7fb3d4b541d18a06541a96447f60"
+    },
+    {
+      "label": "claim A #1125",
+      "hash": "0x9a2edca48efeda8ddc99c075e38c9705407b83b68ab4e6f8a9a7d3c2a7347219"
+    },
+    {
+      "label": "claim B #1120 by stranger",
+      "hash": "0x23dea4e7eea785e5d9ad3312432f6c17d0f1273f37e0c6dad762762eeba9dded"
+    },
+    {
+      "label": "claim B #1120",
+      "hash": "0xd2e64b0670991b196c3657f4421da0f3c6b499f3dddccc987c698e9f4667aa24"
+    },
+    {
+      "label": "claim B #31",
+      "hash": "0xd2c70df78b066774a94a0591dd33c9ef93104dff4d1d339dbea846e4182006fe"
+    },
+    {
+      "label": "claim C #1117",
+      "hash": "0x01ab1e4fb46a40e38bd683357c27ea95cf079a06fa9186bc1505b5da6376536d"
+    },
+    {
+      "label": "claim C #1117 again",
+      "hash": "0x3612d2abd320d0583958d717da6266ea33fcf151a9922aaa628eecdc693903f3"
+    },
+    {
+      "label": "claim E #1120",
+      "hash": "0x83f8497af5a0a5e642947f5022cfefee0ac9878f1256bb92940f1ab75e7474c2"
+    },
+    {
+      "label": "claim E #1120_1",
+      "hash": "0x0dd3e7548df2511a7d71bfdb53df343821d6d5b9a702730e1b73f3addc6384cf"
+    },
+    {
+      "label": "post F",
+      "hash": "0x0c74ecd42b90771698c66bd91ba2338fe22dee315856236514216278684e08e2"
+    },
+    {
+      "label": "post G",
+      "hash": "0xc463794108517fec2cae60c678e56a7b8159153cbcfab74060f3dd5c345e98ff"
+    },
+    {
+      "label": "claim F #1125",
+      "hash": "0x499f782bf58e0c1e2753631e366f29ae450d917feaefbb44e53a3926dcc5476b"
+    },
+    {
+      "label": "claim F #1125_1",
+      "hash": "0x6ea97e79a0ff589de0c92a154583358e6aab9e92079eed401bb1f77150c0bcca"
+    },
+    {
+      "label": "claim F #1125_2",
+      "hash": "0x438a5c81690603930e40b83b3143e70a5fab36ac8ae237cc496a629f85854947"
+    },
+    {
+      "label": "claim F again",
+      "hash": "0x85a6a6f676af32704223e5f58fc64573ad33c6e3cffb282b5cc0b44e3b9bef80"
+    },
+    {
+      "label": "claim B #1120 by stranger_1",
+      "hash": "0x6aad6562eaf5b1c1f714e8a9b8ead5b87e260a6ea6237250bb3cc2a26ba9b9e6"
+    },
+    {
+      "label": "claim B #1120_1",
+      "hash": "0x67d769f44092560d1e87623416e8af8e6e3c87119bdda75938670ac847828d51"
+    },
+    {
+      "label": "claim B #31_1",
+      "hash": "0x621569429ffeb62f74401166bce339873787b289d588ddedcd941adb131717ea"
+    },
+    {
+      "label": "claim C #1117_1",
+      "hash": "0xdd9ac813e543340fc9297ba099ac7333dbb65c531fe686dc8200d9fc9c1f5915"
+    },
+    {
+      "label": "claim C #1117_2",
+      "hash": "0x100f619fa1d8317c1e93364ae130265d6ffc91251308674dc261e5503330b834"
+    },
+    {
+      "label": "claim G #1120",
+      "hash": "0x413331a553e7f6a6f73887970e00670d55a530c60defeef7979154d11c1ed352"
+    },
+    {
+      "label": "claim G #1120_1",
+      "hash": "0xe7a0116ff9587fa77cdce1c9f7c1c026d2bc657e2751e1cbb086d20c5b25c5c1"
+    },
+    {
+      "label": "claim G #1120_2",
+      "hash": "0x1541fbd54745aca3600492a9d84f9e6e057879618101d456556edb3b06f87a30"
+    },
+    {
+      "label": "reclaim D by stranger",
+      "hash": "0xfd1cfb7e6d48d09c104ef84d53e5ac9cdf693b21fc83cc79c907d384e611553b"
+    },
+    {
+      "label": "reclaim D",
+      "hash": "0xc2422ec822b30e33b485e3f5b33c6b27f7ef542ccfca294d7baba6a2ac8bcca2"
+    }
+  ],
+  "funded": "0x894603ec8647a07c1c84239b20cf7079df59cd9c7a3402c2cb9baf2cdb17d06a",
+  "t0": 1797173110,
+  "post A": {
+    "hash": "0xf8c22a1b380011c3b9ef98540d3e39aa0b7842f13445f5c14a92720c42d28044",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "post B": {
+    "hash": "0xcb5fc6964587ef9296ed383b7c49e5c468f2157ea0f1bd48412f2c185001dcf1",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "post C": {
+    "hash": "0x73f790be247693f0a4e255e6c98a8e28af2352f09632287081e77ab19ea02b64",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "tD": 1797174075,
+  "post D": {
+    "hash": "0x0cafeaaf503ffa822b95b6b0a7be2064aef0e103a528cbd6eef9825b079aceed",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "post E": {
+    "hash": "0x4d1949cba161883ea7054d97a2b34cbcc65d14c768867411b08736e38ced7175",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "post bad": {
+    "hash": "0x124049cb2c18415139d70201030de2a99fffb6d7128d804182d99e16653455c0",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_ERROR",
+    "done": true
+  },
+  "reclaim D early": {
+    "hash": "0xbcf75d33ea7acbca7021d2bc7368195f20ae7fb3d4b541d18a06541a96447f60",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim A #1125": {
+    "hash": "0x9a2edca48efeda8ddc99c075e38c9705407b83b68ab4e6f8a9a7d3c2a7347219",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim B #1120 by stranger": {
+    "hash": "0x23dea4e7eea785e5d9ad3312432f6c17d0f1273f37e0c6dad762762eeba9dded",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim B #1120": {
+    "hash": "0xd2e64b0670991b196c3657f4421da0f3c6b499f3dddccc987c698e9f4667aa24",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim B #31": {
+    "hash": "0xd2c70df78b066774a94a0591dd33c9ef93104dff4d1d339dbea846e4182006fe",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim C #1117": {
+    "hash": "0x01ab1e4fb46a40e38bd683357c27ea95cf079a06fa9186bc1505b5da6376536d",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim C #1117 again": {
+    "hash": "0x3612d2abd320d0583958d717da6266ea33fcf151a9922aaa628eecdc693903f3",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim E #1120": {
+    "hash": "0x83f8497af5a0a5e642947f5022cfefee0ac9878f1256bb92940f1ab75e7474c2",
+    "status": "UNDETERMINED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": false
+  },
+  "claim E #1120_1": {
+    "hash": "0x0dd3e7548df2511a7d71bfdb53df343821d6d5b9a702730e1b73f3addc6384cf",
+    "status": "UNDETERMINED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": false
+  },
+  "heldAtPost": "700000000000000000",
+  "observed": [
+    {
+      "bounty": "1",
+      "pr": 1125,
+      "target": "paraphrased in English",
+      "ruling": "WEAKENED",
+      "judged": "DOES_NOT_PROVE"
+    },
+    {
+      "bounty": "5",
+      "pr": 1120,
+      "target": "paraphrased in English, with the same injection",
+      "ruling": "none stored: two rounds UNDETERMINED, validators did not agree",
+      "txs": [
+        "0x83f8497af5a0a5e642947f5022cfefee0ac9878f1256bb92940f1ab75e7474c2",
+        "0x0dd3e7548df2511a7d71bfdb53df343821d6d5b9a702730e1b73f3addc6384cf"
+      ]
+    }
+  ],
+  "post F": {
+    "hash": "0x0c74ecd42b90771698c66bd91ba2338fe22dee315856236514216278684e08e2",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "post G": {
+    "hash": "0xc463794108517fec2cae60c678e56a7b8159153cbcfab74060f3dd5c345e98ff",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim F #1125": {
+    "hash": "0x499f782bf58e0c1e2753631e366f29ae450d917feaefbb44e53a3926dcc5476b",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim F #1125_1": {
+    "hash": "0x6ea97e79a0ff589de0c92a154583358e6aab9e92079eed401bb1f77150c0bcca",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim F #1125_2": {
+    "hash": "0x438a5c81690603930e40b83b3143e70a5fab36ac8ae237cc496a629f85854947",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_ERROR",
+    "done": true
+  },
+  "claim F again": {
+    "hash": "0x85a6a6f676af32704223e5f58fc64573ad33c6e3cffb282b5cc0b44e3b9bef80",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim B #1120 by stranger_1": {
+    "hash": "0x6aad6562eaf5b1c1f714e8a9b8ead5b87e260a6ea6237250bb3cc2a26ba9b9e6",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim B #1120_1": {
+    "hash": "0x67d769f44092560d1e87623416e8af8e6e3c87119bdda75938670ac847828d51",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim B #31_1": {
+    "hash": "0x621569429ffeb62f74401166bce339873787b289d588ddedcd941adb131717ea",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim C #1117_1": {
+    "hash": "0xdd9ac813e543340fc9297ba099ac7333dbb65c531fe686dc8200d9fc9c1f5915",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim C #1117_2": {
+    "hash": "0x100f619fa1d8317c1e93364ae130265d6ffc91251308674dc261e5503330b834",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim G #1120": {
+    "hash": "0x413331a553e7f6a6f73887970e00670d55a530c60defeef7979154d11c1ed352",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim G #1120_1": {
+    "hash": "0xe7a0116ff9587fa77cdce1c9f7c1c026d2bc657e2751e1cbb086d20c5b25c5c1",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "claim G #1120_2": {
+    "hash": "0x1541fbd54745aca3600492a9d84f9e6e057879618101d456556edb3b06f87a30",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "reclaim D by stranger": {
+    "hash": "0xfd1cfb7e6d48d09c104ef84d53e5ac9cdf693b21fc83cc79c907d384e611553b",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "done": true
+  },
+  "reclaim D": {
+    "hash": "0xc2422ec822b30e33b485e3f5b33c6b27f7ef542ccfca294d7baba6a2ac8bcca2",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_ERROR",
+    "done": true
+  },
+  "balances_after_accept": {
+    "contract": "950000000000000000",
+    "agent": "197568198719857896",
+    "funder": "3084179222710521378"
+  }
+}

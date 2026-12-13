@@ -1,0 +1,12 @@
+{
+  "name": "ethpq-check",
+  "version": "0.1.0",
+  "description": "Tools for ethpq contributors and their agents: open GEN bounties on ethpq research targets, and claiming them with a merged proof. Also an MCP server.",
+  "type": "module",
+  "bin": { "ethpq-check": "bin/ethpq-check.mjs" },
+  "files": ["bin", "lib"],
+  "engines": { "node": ">=18" },
+  "dependencies": { "ethers": "^6.13.4", "genlayer-js": "^2.1.0" },
+  "license": "MIT",
+  "private": true
+}

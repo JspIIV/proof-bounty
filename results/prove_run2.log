@@ -1,0 +1,44 @@
+Proof Bounty, proven on GenLayer Bradbury with real ethpq PRs
+  contract 0xA3847149879A190091CE5aFe9A94485909c90a40 | funder pchg 0xbdb591cddd787956a4fb17a8f4c325366525efd2 | claimant 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c (the wallet ethpq credited) | stranger 0x981209a104ce133d7fb3f9eb704535176f60f361
+
+posting
+  PASS  five bounties posted; the post naming an unknown track was refused and stored nothing | 5 0.1 GEN, 4 0.1 GEN, 3 0.1 GEN, 2 0.1 GEN, 1 0.3 GEN
+  PASS  the reward is the value sent and the target is stored with its digest
+  PASS  held() was the sum of the open bounties: 0.7 GEN
+
+reclaim is refused before the deadline
+  PASS  the funder cannot take a bounty back while claimants still have time
+
+claims
+    claim A #1125: ACCEPTED FINISHED_WITH_RETURN 0x2f22902c323f5860fe68df74c6aac1d0dc1bf6cf58be5ecdb0824596cc469dde
+    claim A #1125: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again
+GenLayer RPC error (eth_sendRawTransaction): fetch failed
+file:///D:/projects/GenLayer/proof-bounty/node_modules/viem/_esm/utils/buildRequest.js:127
+                        throw new UnknownRpcError(err);
+                              ^
+
+UnknownRpcError: An unknown RPC error occurred.
+
+Details: fetch failed
+Version: viem@2.58.7
+    at withRetry.delay.count.count (file:///D:/projects/GenLayer/proof-bounty/node_modules/viem/_esm/utils/buildRequest.js:127:31)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async attemptRetry (file:///D:/projects/GenLayer/proof-bounty/node_modules/viem/_esm/utils/promise/withRetry.js:27:30) {
+  details: 'fetch failed',
+  docsPath: undefined,
+  metaMessages: undefined,
+  shortMessage: 'An unknown RPC error occurred.',
+  version: '2.58.7',
+  code: -1,
+  [cause]: [TypeError: fetch failed] {
+    [cause]: Error: getaddrinfo ENOTFOUND rpc.testnet-chain.genlayer.com
+        at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+      errno: -3008,
+      code: 'ENOTFOUND',
+      syscall: 'getaddrinfo',
+      hostname: 'rpc.testnet-chain.genlayer.com'
+    }
+  }
+}
+
+Node.js v24.18.0

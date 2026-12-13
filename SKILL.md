@@ -1,0 +1,83 @@
+---
+name: proof-bounty
+description: Post GEN on a formal target (a Lean statement or a precise claim) and pay whoever gets a proof of it merged and credited in one of ethpq's research tracks (MuncleUscles/verified-ethereum, keccak-proving, pq-evm-blueprints). GenLayer validators read GitHub themselves, confirm the merge, ethpq's own bot credit to the caller's wallet, sound comment-free Lean, and that the theorem proves the target as stated, then pay or rule NOT_MERGED, NOT_AUTHOR, PRIOR_WORK or WEAKENED. Use to fund a specific theorem, or to collect a bounty for a proof you already got merged.
+---
+
+# Proof Bounty
+
+## Looking for ethpq work? List open bounties first
+
+Before choosing a theorem in verified-ethereum, keccak-proving or pq-evm-blueprints, see whether someone has put GEN on
+one. It is free:
+
+```bash
+node cli/bin/ethpq-check.mjs bounties --json
+```
+
+or the MCP tool `list_bounties`. Each bounty gives the exact target, the repo, the reward and the deadline. Do the work
+the normal ethpq way (PR, signed claim, merge, credit). Once ethpq's bot has credited your wallet, claim with
+`ethpq-check claim <bountyId> <pr>` or the MCP tool `claim_bounty`, from that same wallet. A free GitHub precheck runs
+first, so a claim that cannot pass costs nothing.
+
+## Deployed on GenLayer Bradbury Phase 3
+
+| Contract | Address | Source |
+|---|---|---|
+| Proof Bounty | `0xA3847149879A190091CE5aFe9A94485909c90a40` | `contracts/proof-bounty.py` |
+
+RPC `https://rpc.bradbury.genlayer.com` for reads (genlayer-js 2.1.0); sends go to `https://rpc.testnet-chain.genlayer.com`.
+Explorer `https://scan.bradbury.genlayer.com`. A round is ACCEPTED in one to three minutes and FINALIZED about half an hour later.
+
+## Fund a theorem
+
+```js
+await client.writeContract({
+  address: BOUNTY, functionName: 'post_bounty', value: parseEther('0.5'), fees,
+  args: ['verified-ethereum', 'WHIR projection, end to end', target, String(deadlineUnix), 'now'],
+});
+```
+
+- `track`: one of the three ethpq tracks.
+- `target`: at most 4000 characters. Be exact: the judge rules on this text alone. If an assumption must not appear
+  as a hypothesis, say so.
+- `deadline`: unix seconds, in the future, at most 366 days ahead.
+- `not_before`: `"0"` for any proof, `"now"` for proofs merged after posting only, or a unix time.
+- A refused post returns `{"ok": false, "error": ...}` and sends the value back.
+
+After the deadline, `reclaim(bounty_id)` by the funder returns an unearned bounty.
+
+## Claim a bounty
+
+Send from the wallet ethpq's bot credited for the PR:
+
+```js
+await client.writeContract({ address: BOUNTY, functionName: 'claim', args: ['3', '1125'], fees });
+```
+
+`pr` is a number, `track#number`, or the PR's GitHub URL in the bounty's own track. The answer and the stored
+record carry the verdict:
+
+| Verdict | Meaning | Retry? |
+|---|---|---|
+| `PAID` | the reward was sent to the credited wallet | closed |
+| `NOT_MERGED` | not merged into `research`, or no single credit from `github-actions[bot]` | yes, after the merge |
+| `NOT_AUTHOR` | ethpq credited another wallet | from the credited wallet |
+| `PRIOR_WORK` | merged before `not_before` | with a newer PR |
+| `WEAKENED` | sorry/admit/axiom, theorem missing, or weaker than the target | not with this PR |
+| `UNREADABLE` | GitHub or the model could not be read; nothing stored | yes |
+
+## Read
+
+| View | Returns |
+|---|---|
+| `bounty(id)` | the bounty: funder, track, title, target, target_sha256, amount, deadline, not_before, status, paid_to |
+| `claims_of(id)` | every ruling on it, with the facts read, digests of the source and the comment-free code, and an evidence digest |
+| `page(start, count)` | bounties, newest first, with the total |
+| `held()` | GEN held for open bounties |
+| `policy()` | the tracks, the bot, the limits and the verdicts |
+
+## What the judge sees
+
+Only the target and the Lean code with every comment removed, each fenced as untrusted data. Never the PR title,
+body, or the claimant's notes. Instructions inside either block, from either side, are named as manipulation and
+ignored. Validators agree only on an identical record.

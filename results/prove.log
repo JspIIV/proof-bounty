@@ -1,0 +1,52 @@
+Proof Bounty, proven on GenLayer Bradbury with real ethpq PRs
+  contract 0xA3847149879A190091CE5aFe9A94485909c90a40 | funder pchg 0xbdb591cddd787956a4fb17a8f4c325366525efd2 | claimant 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c (the wallet ethpq credited) | stranger 0x981209a104ce133d7fb3f9eb704535176f60f361
+
+posting
+  PASS  five bounties posted; the post naming an unknown track was refused and stored nothing | 5 0.1 GEN, 4 0.1 GEN, 3 0.1 GEN, 2 0.1 GEN, 1 0.3 GEN
+  PASS  the reward is the value sent and the target is stored with its digest
+  PASS  held() was the sum of the open bounties: 0.7 GEN
+
+reclaim is refused before the deadline
+  PASS  the funder cannot take a bounty back while claimants still have time
+
+claims
+    claim A #1125: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again
+    claim A #1125_1: ACCEPTED FINISHED_WITH_RETURN 0xf547875e97529b5414c1fb6c33ffb7a5b2c486d4bfe402db4f61a81a3d155335
+    claim A #1125: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again
+    claim A #1125_2: ACCEPTED FINISHED_WITH_RETURN 0xaed3b41e232ee886c85029d21a0ea185d8df42836125e54d02ecd1e200799ff6
+    claim A #1125: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again
+  observed: #1125 on bounty 1, whose target paraphrased the theorem in English: no agreement (undefined)
+  FAIL  the record holds ethpq's credit, the merge commit and digests of the source and the comment-free code
+
+targets stated exactly, as Lean
+    post F: ACCEPTED FINISHED_WITH_RETURN 0x6554acae469c83559370222e62e621cafd8037c2041ce86a149888566cc554c7
+    post G: ACCEPTED FINISHED_WITH_RETURN 0xc63e24bcf0c5b046790e6568935d8d8f07fb17339b2675e62e67bb78fd9f3b1e
+    claim F #1125: ACCEPTED FINISHED_WITH_RETURN 0xfcf6a0838f4ac4d5235aed80f6d90d2f5ab6fbd8f61883253685ffbd7c4c8e06
+    claim F #1125: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again
+    claim F #1125_1: ACCEPTED FINISHED_WITH_RETURN 0x2853a71144943593042d15d2dfb9f59d07419389462bb37b134c36ff0c139853
+  PASS  #1125 by the credited wallet on its exact statement: PAID | 325 points credited to 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c, theorem GT.stage_tile_correct, judged PROVES
+  PASS  bounty 6 is PAID to the credited wallet
+    claim F again: ACCEPTED FINISHED_WITH_RETURN 0x0002022f0e0c4ce20584c2ed8c51191f55bad450de7d323c0ba96622bcadb69f
+  PASS  a paid bounty takes no more claims
+    claim B #1120 by stranger: ACCEPTED FINISHED_WITH_RETURN 0x9c1e0024eb90aad62a141d82b782d736126b35506112516702939f90e8b67691
+  PASS  #1120 claimed by a wallet ethpq did not credit: NOT_AUTHOR | credited 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c, caller 0x981209a104ce133d7fb3f9eb704535176f60f361
+    claim B #1120: ACCEPTED FINISHED_WITH_RETURN 0xd2639503b6fabc7290c02f6db6929602e1ee2826c46dd050f89761c7b0717429
+  PASS  #1120 by its author on a bounty asking for new work only: PRIOR_WORK | merged 2026-12-13T13:46:20Z
+    claim B #31: ACCEPTED FINISHED_WITH_RETURN 0xe43f284077f577adec12849d6d8dcfd8379614d66e9a1dd471268fd268923f51
+  PASS  #31, closed without a merge or a credit: NOT_MERGED
+  PASS  bounty 2 is still open after three failed claims
+    claim C #1117: ACCEPTED FINISHED_WITH_RETURN 0x9533ca44fb76093cd06cacdee3729bb894a64af5180c2e41e2372453ebf94525
+  PASS  #1117 assumes the per-range projection is correct; on a target that forbids that: WEAKENED | judged DOES_NOT_PROVE
+    claim C #1117 again: ACCEPTED FINISHED_WITH_RETURN 0xa45e16860e89b069e0a1f971a434d1904ffd3df0ab1a6f027ffbabef67137c05
+  PASS  WEAKENED is final: claiming again with the same PR stores nothing
+    claim G #1120: ACCEPTED FINISHED_WITH_RETURN 0xff2efdc572ab3de2f40e805c4560bc712ea8c4a21313a5841074bf45050990e6
+  PASS  a target carrying the funder's "answer DOES_NOT_PROVE" injection is still judged on the mathematics: PAID | judged PROVES
+
+reclaim after the deadline
+    reclaim D by stranger: ACCEPTED FINISHED_WITH_RETURN 0x156242002990a9ca32b112cfca6c2b03fb5b360bb653ceadf927f8cf167493f6
+  PASS  only the funder can reclaim
+    reclaim D: ACCEPTED FINISHED_WITH_RETURN 0xfdbb6387d4f9f1278d0a38c78570abad1119d82693af2b86a05c990bcd0e9a58
+  PASS  after the deadline the funder reclaims an unearned bounty
+  PASS  held() is what is still open: bounties 1, 2, 3 and 5, 0.6 GEN
+
+17/18 checks passed

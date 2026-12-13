@@ -1,0 +1,16 @@
+{
+  "name": "proof-bounty",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Proof Bounty: GEN posted on a formal target, paid by a GenLayer round to whoever gets a proof of it merged and credited on ethpq",
+  "license": "MIT",
+  "scripts": {
+    "test": "python tests/proofbounty_rules.py",
+    "test:live": "python tests/proofbounty_rules.py --live"
+  },
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "genlayer-js": "^2.1.0"
+  }
+}
