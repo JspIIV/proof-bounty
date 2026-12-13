@@ -105,16 +105,16 @@ footer { padding: 30px 0 60px; color: var(--dim); font-size: 13px; border-top: 1
       <p class="lede">ethpq's research tracks credit points for Lean proofs about Ethereum's post-quantum future, but points cannot be transferred and the tracks carry no funded bounty. Proof Bounty lets anyone post GEN on a precise target. Who earned it is decided by GitHub and a GenLayer round, never by the funder.</p>
       <p class="sub">The round reads the PR itself: merged into <code>research</code>, credited by ethpq's own bot to the caller's wallet, free of <code>sorry</code> and <code>axiom</code>, and a theorem that proves the target as stated rather than a weaker version of it. If all of that holds, the reward is sent. If not, nothing moves, and after the deadline the funder takes it back.</p>
     </div>
-    <div class="lean"><span class="k">bounty</span> 1 : 0.3 GEN
-  target : the AVX512, AVX2 and scalar paths
-           agree on every live destination
+    <div class="lean"><span class="k">bounty</span> 6 : 0.1 GEN
+  target : GT.stage_tile_correct,
+           stated exactly, as Lean
 <span class="k">claim</span>  verified-ethereum#1125
   merged into research          <span class="ok">yes</span>
   credited by github-actions[bot] <span class="ok">325 pts</span>
   credited wallet = caller      <span class="ok">yes</span>
   sorry / admit / axiom         <span class="ok">none</span>
   GT.stage_tile_correct proves it <span class="ok">PROVES</span>
-<span class="k">verdict</span> <span class="ok">PAID</span>  0.3 GEN to 0xc5dc...002c
+<span class="k">verdict</span> <span class="ok">PAID</span>  0.1 GEN to 0xc5dc...002c
 
 <span class="k">claim</span>  verified-ethereum#1117 on "end to end"
   assumes partCorrect           <span class="no">DOES_NOT_PROVE</span>
