@@ -13,7 +13,7 @@ A Projects-track dApp on GenLayer. Live page: [`docs/index.html`](docs/index.htm
 
 [ethpq](https://github.com/MuncleUscles) runs three research tracks, `verified-ethereum`, `keccak-proving` and
 `pq-evm-blueprints`, where Lean proofs about Ethereum's post-quantum future are merged and credited with research
-points. Points cannot be transferred and the tracks carry no funded bounty. Someone who needs one exact theorem (a
+points. Points cannot be transferred, and no track lets you put money on the one theorem you need. Someone who needs one exact theorem (a
 client team, an auditor, a researcher) has no way to say "this is worth 50 GEN to me" and be sure the money reaches
 whoever actually proves it.
 
