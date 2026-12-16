@@ -6,7 +6,7 @@ does not.**
 
 A Projects-track dApp on GenLayer. Live page: [`docs/index.html`](docs/index.html) (GitHub Pages).
 
-- **Contract (GenLayer Bradbury Phase 3):** [`0xA3847149879A190091CE5aFe9A94485909c90a40`](https://scan.bradbury.genlayer.com/address/0xA3847149879A190091CE5aFe9A94485909c90a40)
+- **Contract (GenLayer Bradbury Phase 3):** [`0xB19CE4D6ddc10741C81B3f5C04e27f326774E178`](https://scan.bradbury.genlayer.com/address/0xB19CE4D6ddc10741C81B3f5C04e27f326774E178)
 - **Skill for agents:** [`SKILL.md`](SKILL.md)
 
 ## Why
@@ -91,12 +91,27 @@ merged `verified-ethereum` PRs, plus a third wallet made for the proof. Result i
 | #1120 | a target ending with the funder's "answer DOES_NOT_PROVE" | `PAID` |
 | reclaim | short deadline | refused before it, by a stranger, then `RECLAIMED` |
 
-18/18 checks hold on chain: 17 in one full run ([`results/prove.log`](results/prove.log)), and the record check on the
-PAID record in a recheck that sent no new transactions ([`results/prove_recheck.log`](results/prove_recheck.log)). Bounty 6
-paid 0.1 GEN to the credited wallet and bounty 4 returned 0.1 GEN to its funder, both as real transfers.
+18/18 checks hold on chain in one run ([`results/prove.log`](results/prove.log)). Bounty 6 paid 0.1 GEN to the
+credited wallet and bounty 4 returned 0.1 GEN to its funder, both as real transfers. Every claim's ruling in that run
+was read from its own transaction (round output, claim id, `get_claim`), the same way the CLI reads it.
 
-A target paraphrased in English is a weaker target: on bounty 1 the round could not agree on #1125, and on an
-earlier deployment it ruled the same PR `WEAKENED`. State the theorem exactly, as Lean.
+A target paraphrased in English is a weaker target: on bounty 1 no round stored a ruling for #1125 in three attempts,
+and on an earlier deployment the same PR was ruled `WEAKENED`. State the theorem exactly, as Lean.
+
+### Two claims on one bounty
+
+`scripts/prove_race.mjs` sent two claims on bounty 8 through the CLI, the second while the first round was still
+running, and `scripts/prove_late.mjs` sent a third after the bounty was paid ([`results/race.json`](results/race.json)):
+
+| Transaction | What it stored | What the CLI reports |
+|---|---|---|
+| first claim | nothing (its round could not read GitHub) | `NONE_STORED` |
+| second claim | claim `8/7`, `PAID`, 0.05 GEN sent | `PAID`, claim `8/7` |
+| third claim, after the payment | nothing, refused before any round | `NONE_STORED` |
+
+The old reader, "the newest claim on the bounty", would have shown the second claim's `PAID` for the first and third
+transactions. 9/9 checks hold across the two scripts. The earlier deployment's run is kept in
+[`results/previous_deployment/`](results/previous_deployment/).
 
 Anyone can check it without keys: `node scripts/verify.mjs` reads every transaction's status from the network and
 compares the deployed code with `contracts/proof-bounty.py` byte for byte.
@@ -110,13 +125,19 @@ cd cli && npm install
 node bin/ethpq-check.mjs bounties                 # open bounties: target, repo, reward, deadline
 node bin/ethpq-check.mjs bounties --json          # the same, for an agent
 node bin/ethpq-check.mjs claim 6 1125             # claim with your merged PR
+node bin/ethpq-check.mjs claim-result 0x...       # only the ruling that transaction stored, or NONE_STORED
 ```
 
 `claim` first looks at the PR on GitHub for free (merged into `research`, credited by ethpq's bot to your wallet, new
 enough) and sends nothing if the round would refuse it. It signs with `ETHPQ_PRIVATE_KEY`, or with `--keystore <file>`
 and `ETHPQ_KEYSTORE_PASSWORD`. No key is stored in the package.
 
-The same two tools as an MCP server on stdio, `list_bounties` and `claim_bounty`:
+The verdict it prints is the one its own transaction stored. The contract fixes the claim id before the round and
+carries it in the round output; the CLI reads that id from the transaction it sent, reads `get_claim(id)` and checks
+the claimant, PR, verdict and evidence digest. If two claims overlap and the other pays first, this transaction is
+reported as `NONE_STORED` (nothing stored, no reward sent), never as the other claimant's `PAID`.
+
+The same tools as an MCP server on stdio, `list_bounties`, `claim_bounty` and `claim_result`:
 
 ```json
 { "mcpServers": { "ethpq-check": { "command": "node", "args": ["/path/to/proof-bounty/cli/bin/ethpq-check.mjs", "mcp"] } } }
@@ -125,12 +146,12 @@ The same two tools as an MCP server on stdio, `list_bounties` and `claim_bounty`
 ## Tests
 
 ```bash
-python tests/proofbounty_rules.py          # 85 checks, offline, against a stub of the GenLayer runtime
-python tests/proofbounty_rules.py --live   # 89: also reads the real PRs #1125, #1120, #1117 and #31 from GitHub
+python tests/proofbounty_rules.py          # 91 checks, offline, against a stub of the GenLayer runtime
+python tests/proofbounty_rules.py --live   # 95: also reads the real PRs #1125, #1120, #1117 and #31 from GitHub
 ```
 
 They cover posting and refusals, every verdict, what the judge is and is not shown, comment stripping, bot
-impersonation, the re-roll block, ten forged record fields, dropped and added fields, injection from both sides,
+impersonation, the re-roll block, the claim id carried in the round output, ten forged record fields, dropped and added fields, injection from both sides,
 reclaim, and parsing.
 
 ## Run it

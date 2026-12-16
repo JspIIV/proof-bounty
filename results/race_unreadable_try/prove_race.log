@@ -1,0 +1,50 @@
+contract 0xB19CE4D6ddc10741C81B3f5C04e27f326774E178
+post 0xda41d4bef4026b43502f2185559fa6fdcd62c0eec0f49b39c3ab6e5ec02575fe
+bounty 8: {"id":"8","funder":"0xbdb591cddd787956a4fb17a8f4c325366525efd2","track":"verified-ethereum","title":"GT.stage_tile_corre
+  [first]  sent 0x4d8487254dbd6c28810e1cf56984ffd66cad123d5bd8f2d398ef482de3433d8e
+  [first]  PROPOSING
+  [second] sent 0xe0238f9d0aa0bf7ea47714bc8798ae4378c3d1bebf74ac392fa1728e961eea61
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  PROPOSING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [second] PENDING
+  [first]  REVEALING
+  [second] PENDING
+  [first]  PROPOSING
+  [first]  PROPOSING
+  [second] PENDING
+  [second] PENDING
+  [first]  PROPOSING
+  [first]  COMMITTING
+  [second] PENDING
+  [second] PROPOSING
+  [first]  ACCEPTED
+  [second] PROPOSING
+  [second] PROPOSING
+  [second] PROPOSING
+  [second] COMMITTING
+  [second] ACCEPTED
+first  {"sent":true,"tx":"0x4d8487254dbd6c28810e1cf56984ffd66cad123d5bd8f2d398ef482de3433d8e","explorer":"https://scan.bradbury.genlayer.com/tx/0x4d8487254dbd6c28810e1cf56984ffd66cad123d5bd8f2d398ef482de3433d8e","status":"ACCEPTED","verdict":"NONE_STORED","why":"this transaction stored no ruling and sent no reward: the round ruled nothing (UNREADABLE)"}
+second {"sent":true,"tx":"0xe0238f9d0aa0bf7ea47714bc8798ae4378c3d1bebf74ac392fa1728e961eea61","explorer":"https://scan.bradbury.genlayer.com/tx/0xe0238f9d0aa0bf7ea47714bc8798ae4378c3d1bebf74ac392fa1728e961eea61","status":"ACCEPTED","verdict":"NONE_STORED","why":"this transaction stored no ruling and sent no reward: the round ruled nothing (UNREADABLE)"}
+  FAIL  exactly one claim is stored on the bounty, and it is PAID
+  FAIL  the transaction that paid reports PAID with the claim id its own round carried
+  FAIL  get_claim(that id) is the same record (claimant, PR, verdict, evidence digest)
+  PASS  the overlapping transaction reports that it stored no ruling and sent no reward, not the other one's PAID | this transaction stored no ruling and sent no reward: the round ruled nothing (UNREADABLE)
+  PASS  claim-result on that transaction, read later, still says NONE_STORED
+  FAIL  the old "newest claim on the bounty" read would have shown PAID for it: the steward's bug, reproduced
+
+2/6 checks passed

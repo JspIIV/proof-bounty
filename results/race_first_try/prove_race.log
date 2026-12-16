@@ -1,0 +1,48 @@
+contract 0x5d42BC905D52C1F9773Ce3aCE13f1749D137524d
+post 0x640394172e098f4c386e4a8f509dc723e3aed7949d11e7f3169ebc46b525cc7e
+bounty 1: {"id":"1","funder":"0xbdb591cddd787956a4fb17a8f4c325366525efd2","track":"verified-ethereum","title":"GT.stage_tile_corre
+  [first]  sent 0xf83af840d0473365771a96c63bc5e6d30c38ad82c156745217a9049236c1cef1
+  [first]  PROPOSING
+  [second] sent 0x830392286596e4f91c4af5591766add38bad88cbd453e2213357c2b030476ed3
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  PROPOSING
+  [second] PROPOSING
+  [first]  PROPOSING
+  [first]  PROPOSING
+  [second] PROPOSING
+  [second] PROPOSING
+  [first]  COMMITTING
+  [second] PROPOSING
+  [first]  COMMITTING
+  [second] PROPOSING
+  [first]  COMMITTING
+  [first]  COMMITTING
+  [second] PROPOSING
+  [first]  COMMITTING
+  [second] PROPOSING
+  [first]  UNDETERMINED
+  [second] PROPOSING
+  [second] PROPOSING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] ACCEPTED
+first  {"sent":true,"tx":"0xf83af840d0473365771a96c63bc5e6d30c38ad82c156745217a9049236c1cef1","explorer":"https://scan.bradbury.genlayer.com/tx/0xf83af840d0473365771a96c63bc5e6d30c38ad82c156745217a9049236c1cef1","status":"UNDETERMINED","verdict":"NONE_STORED","why":"the validators did not agree (UNDETERMINED); nothing was stored or sent"}
+second {"sent":true,"tx":"0x830392286596e4f91c4af5591766add38bad88cbd453e2213357c2b030476ed3","explorer":"https://scan.bradbury.genlayer.com/tx/0x830392286596e4f91c4af5591766add38bad88cbd453e2213357c2b030476ed3","status":"ACCEPTED","verdict":"PAID","why":"Merged and credited by ethpq to the caller's wallet, the selected theorem is free of sorry, admit and axiom, and the round ruled that it proves the target as stated.","claim":"1/1","evidence":"c591a51029a4c873c1de0b5603060a05e331658ce69ce39be28eecb8b8b02552","reward_wei":"50000000000000000"}
+  PASS  exactly one claim is stored on the bounty, and it is PAID
+  PASS  the transaction that paid reports PAID with the claim id its own round carried | 1/1
+  PASS  get_claim(that id) is the same record (claimant, PR, verdict, evidence digest)
+  PASS  the overlapping transaction reports that it stored no ruling and sent no reward, not the other one's PAID | the validators did not agree (UNDETERMINED); nothing was stored or sent
+  PASS  claim-result on that transaction, read later, still says NONE_STORED
+  PASS  the old "newest claim on the bounty" read would have shown PAID for it: the steward's bug, reproduced
+
+6/6 checks passed

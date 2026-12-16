@@ -171,11 +171,11 @@ footer { padding: 30px 0 60px; color: var(--dim); font-size: 13px; border-top: 1
 <div class="status" id="status"></div>
 
 <script type="module">
-import { createClient } from "https://esm.sh/genlayer-js@2.1.0?bundle";
+import { createClient, abi } from "https://esm.sh/genlayer-js@2.1.0?bundle";
 import { testnetBradbury } from "https://esm.sh/genlayer-js@2.1.0/chains?bundle";
 import { parseEther, formatEther } from "https://esm.sh/ethers@6.13.4";
 
-const AT = "0xA3847149879A190091CE5aFe9A94485909c90a40";
+const AT = "0xB19CE4D6ddc10741C81B3f5C04e27f326774E178";
 const RPC = "https://rpc.bradbury.genlayer.com", CHAIN_RPC = "https://rpc.testnet-chain.genlayer.com";
 const EXPLORER = "https://scan.bradbury.genlayer.com";
 const CHAIN_ID_HEX = "0x107d";
@@ -282,13 +282,44 @@ async function draw() {
     $("list").innerHTML = parts.join("") || '<p class="empty">No bounties yet.</p>';
   } catch (e) { $("list").innerHTML = `<p class="empty">Could not read the contract: ${esc(reasonOf(e))}</p>`; }
 }
+// The ruling THIS claim transaction stored, read from its own round output and get_claim(id): never "the newest
+// claim on the bounty", which may be another claimant's that paid first.
+const hexBytes = (h) => { const s = String(h || "").replace(/^0x/, ""); const o = new Uint8Array(s.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(s.slice(2 * i, 2 * i + 2), 16); return o; };
+const plain = (v) => v instanceof Map ? Object.fromEntries([...v].map(([k, x]) => [k, plain(x)])) : Array.isArray(v) ? v.map(plain) : typeof v === "bigint" ? Number(v) : v;
+async function ownClaim(hash) {
+  const rc = await reader.request({ method: "gen_getTransactionReceipt", params: [{ txID: hash }] });
+  if (!rc) return { none: "the transaction was not found" };
+  if (rc.txExecutionResultName && rc.txExecutionResultName !== "FinishedWithReturn") return { none: `the transaction ended ${rc.txExecutionResultName}` };
+  const before = "the contract refused it before any round, for example because the bounty was already closed";
+  if (!rc.eqBlocksOutputs || /^(0x)?$/.test(rc.eqBlocksOutputs)) return { none: before };
+  let rec;
+  try {
+    const first = plain(abi.calldata.decode(hexBytes(rc.eqBlocksOutputs))).nd_outs?.[0];
+    if (!first) return { none: before };
+    if (first[0] !== 0) return { none: "the round returned no ruling" };
+    rec = plain(abi.calldata.decode(first.subarray(1)));
+  } catch { return { none: "the round output could not be read" }; }
+  if (!rec?.claim) return { none: `the round ruled nothing (${rec?.verdict || "no verdict"})` };
+  if (rc.sender && String(rec.claimant).toLowerCase() !== String(rc.sender).toLowerCase()) return { none: "the round output names another claimant" };
+  const stored = JSON.parse(await view("get_claim", [String(rec.claim)]));
+  if (!stored || stored.exists === false) return { none: "the contract stored no ruling for it" };
+  for (const k of ["claim", "claimant", "pr", "verdict", "evidence"]) if (String(stored[k]).toLowerCase() !== String(rec[k]).toLowerCase()) return { none: `claim ${esc(rec.claim)} is another transaction's ruling` };
+  return { ruling: stored };
+}
 async function follow(hash, what) {
   for (let i = 0; i < 120; i++) {
     await sleep(6000);
     let tx = null; try { tx = await reader.getTransaction({ hash }); } catch {}
     const name = String(tx?.statusName || "");
     say(`${what}: ${name || "sent"} ...`, "busy");
-    if (["ACCEPTED", "FINALIZED"].includes(name)) { say(`${what}: ${name}. The ledger below is updated.`, "good"); await draw(); return; }
+    if (["ACCEPTED", "FINALIZED"].includes(name)) {
+      if (what.startsWith("Claim")) {
+        let out; try { out = await ownClaim(hash); } catch (e) { out = { none: "its result could not be read yet" }; }
+        if (out.ruling) say(`This transaction's ruling, stored as claim ${esc(out.ruling.claim)}: ${esc(out.ruling.verdict)}. ${esc(out.ruling.why || "")}`, out.ruling.verdict === "PAID" ? "good" : "bad");
+        else say(`This transaction stored no ruling and sent no reward: ${out.none}.`, "bad");
+      } else say(`${what}: ${name}. The ledger below is updated.`, "good");
+      await draw(); return;
+    }
     if (["UNDETERMINED", "CANCELED", "LEADER_TIMEOUT", "VALIDATORS_TIMEOUT"].includes(name)) { say(`${what}: ${name}. Nothing changed; you can try again.`, "bad"); return; }
   }
 }

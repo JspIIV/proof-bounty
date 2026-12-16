@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-12-13T16:03:14.638Z",
-  "contract": "0xA3847149879A190091CE5aFe9A94485909c90a40",
-  "source_sha256": "dcccc61be163dd9d79f744062ae516b4f0d6c93d19d413f0fba94694c6cc4ea3",
+  "checked_at": "2026-12-16T15:25:57.370Z",
+  "contract": "0xB19CE4D6ddc10741C81B3f5C04e27f326774E178",
+  "source_sha256": "8a4b6bf4c9ecbf95d5fc774ae04e2df24aaaee62147550102a99558f11279194",
   "source_matches_chain": true,
-  "finalized": 0,
-  "accepted": 32,
-  "other": 1,
-  "total": 33
+  "finalized": 20,
+  "accepted": 5,
+  "other": 2,
+  "total": 27
 }

@@ -23,7 +23,7 @@ first, so a claim that cannot pass costs nothing.
 
 | Contract | Address | Source |
 |---|---|---|
-| Proof Bounty | `0xA3847149879A190091CE5aFe9A94485909c90a40` | `contracts/proof-bounty.py` |
+| Proof Bounty | `0xB19CE4D6ddc10741C81B3f5C04e27f326774E178` | `contracts/proof-bounty.py` |
 
 RPC `https://rpc.bradbury.genlayer.com` for reads (genlayer-js 2.1.0); sends go to `https://rpc.testnet-chain.genlayer.com`.
 Explorer `https://scan.bradbury.genlayer.com`. A round is ACCEPTED in one to three minutes and FINALIZED about half an hour later.
@@ -66,11 +66,19 @@ record carry the verdict:
 | `WEAKENED` | sorry/admit/axiom, theorem missing, or weaker than the target | not with this PR |
 | `UNREADABLE` | GitHub or the model could not be read; nothing stored | yes |
 
+**Read your own result, not the newest claim.** Two claims can overlap on one bounty, and the other one can pay first.
+The contract fixes each claim's id before its round and carries it in that transaction's own round output. Read the
+result of the transaction you sent with `ethpq-check claim-result <txHash>` or the MCP tool `claim_result`: it takes
+the claim id from that transaction alone, reads `get_claim(id)` and checks the claimant, PR, verdict and evidence
+digest. A transaction that stored nothing (the bounty was already closed, or the validators did not agree) is
+`NONE_STORED`, never the other claimant's `PAID`. `claims_of(id)` lists every ruling on a bounty, not yours.
+
 ## Read
 
 | View | Returns |
 |---|---|
 | `bounty(id)` | the bounty: funder, track, title, target, target_sha256, amount, deadline, not_before, status, paid_to |
+| `get_claim(claim_id)` | one stored ruling by the claim id its own transaction carried, or `{"exists": false}` |
 | `claims_of(id)` | every ruling on it, with the facts read, digests of the source and the comment-free code, and an evidence digest |
 | `page(start, count)` | bounties, newest first, with the total |
 | `held()` | GEN held for open bounties |

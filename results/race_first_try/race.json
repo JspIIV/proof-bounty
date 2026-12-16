@@ -1,0 +1,174 @@
+{
+  "contract": "0x5d42BC905D52C1F9773Ce3aCE13f1749D137524d",
+  "bounty": "1",
+  "post": "0x640394172e098f4c386e4a8f509dc723e3aed7949d11e7f3169ebc46b525cc7e",
+  "first": {
+    "sent": true,
+    "tx": "0xf83af840d0473365771a96c63bc5e6d30c38ad82c156745217a9049236c1cef1",
+    "explorer": "https://scan.bradbury.genlayer.com/tx/0xf83af840d0473365771a96c63bc5e6d30c38ad82c156745217a9049236c1cef1",
+    "status": "UNDETERMINED",
+    "verdict": "NONE_STORED",
+    "why": "the validators did not agree (UNDETERMINED); nothing was stored or sent"
+  },
+  "second": {
+    "sent": true,
+    "tx": "0x830392286596e4f91c4af5591766add38bad88cbd453e2213357c2b030476ed3",
+    "explorer": "https://scan.bradbury.genlayer.com/tx/0x830392286596e4f91c4af5591766add38bad88cbd453e2213357c2b030476ed3",
+    "status": "ACCEPTED",
+    "verdict": "PAID",
+    "why": "Merged and credited by ethpq to the caller's wallet, the selected theorem is free of sorry, admit and axiom, and the round ruled that it proves the target as stated.",
+    "claim": "1/1",
+    "evidence": "c591a51029a4c873c1de0b5603060a05e331658ce69ce39be28eecb8b8b02552",
+    "reward_wei": "50000000000000000"
+  },
+  "stored": [
+    {
+      "artifact": "research/artifacts/leanvm-ntt-gathered-stage-tile.json",
+      "attribution": "0xc5dcc18f5b320cbc9873c01ba3df2876690d002c",
+      "author": "JspIIV",
+      "base": "research",
+      "bounty": "1",
+      "claimant": "0xc5dcc18f5b320cbc9873c01ba3df2876690d002c",
+      "code_sha256": "58e781d0c000598dac56c639afe325ef32ce08fb06743a6982439d425a73af3a",
+      "credited": "0xc5dcc18f5b320cbc9873c01ba3df2876690d002c",
+      "credits": [
+        [
+          325,
+          "0xc5dcc18f5b320cbc9873c01ba3df2876690d002c"
+        ]
+      ],
+      "declared": true,
+      "evidence": "c591a51029a4c873c1de0b5603060a05e331658ce69ce39be28eecb8b8b02552",
+      "files": [
+        "research/artifacts/leanvm-ntt-gathered-stage-tile.json",
+        "research/submissions/leanvm-ntt-gathered-stage-tile.json"
+      ],
+      "judged": "PROVES",
+      "merge_sha": "c5679381c02cad9931f91c89deec0046092fe340",
+      "merged": true,
+      "merged_at": "2026-12-13T14:09:33Z",
+      "points": 325,
+      "pr": 1125,
+      "source_chars": 3286,
+      "source_sha256": "a6629419cfdbdf60a0928193fa43e17ed5a56c3e104218ffb34e4e233b5c4712",
+      "submission": "research/submissions/leanvm-ntt-gathered-stage-tile.json",
+      "submission_sha256": "8c03e8bd564a6f6dd7059b0ca589e08cd930a04b11020784ae4a8f0e80feb26d",
+      "theorem": "GT.stage_tile_correct",
+      "track": "verified-ethereum",
+      "unsound": [],
+      "url": "https://github.com/MuncleUscles/verified-ethereum/pull/1125",
+      "verdict": "PAID",
+      "why": "Merged and credited by ethpq to the caller's wallet, the selected theorem is free of sorry, admit and axiom, and the round ruled that it proves the target as stated.",
+      "claim": "1/1",
+      "ruled_at": 1797429343,
+      "amount": "50000000000000000"
+    }
+  ],
+  "checks": [
+    {
+      "label": "exactly one claim is stored on the bounty, and it is PAID",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "the transaction that paid reports PAID with the claim id its own round carried",
+      "ok": true,
+      "detail": "1/1"
+    },
+    {
+      "label": "get_claim(that id) is the same record (claimant, PR, verdict, evidence digest)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "the overlapping transaction reports that it stored no ruling and sent no reward, not the other one's PAID",
+      "ok": true,
+      "detail": "the validators did not agree (UNDETERMINED); nothing was stored or sent"
+    },
+    {
+      "label": "claim-result on that transaction, read later, still says NONE_STORED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "the old \"newest claim on the bounty\" read would have shown PAID for it: the steward's bug, reproduced",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "transcript": [
+    "contract 0x5d42BC905D52C1F9773Ce3aCE13f1749D137524d",
+    "post 0x640394172e098f4c386e4a8f509dc723e3aed7949d11e7f3169ebc46b525cc7e",
+    "bounty 1: {\"id\":\"1\",\"funder\":\"0xbdb591cddd787956a4fb17a8f4c325366525efd2\",\"track\":\"verified-ethereum\",\"title\":\"GT.stage_tile_corre",
+    "  [first]  sent 0xf83af840d0473365771a96c63bc5e6d30c38ad82c156745217a9049236c1cef1",
+    "  [first]  PROPOSING",
+    "  [second] sent 0x830392286596e4f91c4af5591766add38bad88cbd453e2213357c2b030476ed3",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  PROPOSING",
+    "  [second] PROPOSING",
+    "  [first]  PROPOSING",
+    "  [first]  PROPOSING",
+    "  [second] PROPOSING",
+    "  [second] PROPOSING",
+    "  [first]  COMMITTING",
+    "  [second] PROPOSING",
+    "  [first]  COMMITTING",
+    "  [second] PROPOSING",
+    "  [first]  COMMITTING",
+    "  [first]  COMMITTING",
+    "  [second] PROPOSING",
+    "  [first]  COMMITTING",
+    "  [second] PROPOSING",
+    "  [first]  UNDETERMINED",
+    "  [second] PROPOSING",
+    "  [second] PROPOSING",
+    "  [second] COMMITTING",
+    "  [second] COMMITTING",
+    "  [second] COMMITTING",
+    "  [second] COMMITTING",
+    "  [second] COMMITTING",
+    "  [second] COMMITTING",
+    "  [second] COMMITTING",
+    "  [second] COMMITTING",
+    "  [second] COMMITTING",
+    "  [second] ACCEPTED",
+    "first  {\"sent\":true,\"tx\":\"0xf83af840d0473365771a96c63bc5e6d30c38ad82c156745217a9049236c1cef1\",\"explorer\":\"https://scan.bradbury.genlayer.com/tx/0xf83af840d0473365771a96c63bc5e6d30c38ad82c156745217a9049236c1cef1\",\"status\":\"UNDETERMINED\",\"verdict\":\"NONE_STORED\",\"why\":\"the validators did not agree (UNDETERMINED); nothing was stored or sent\"}",
+    "second {\"sent\":true,\"tx\":\"0x830392286596e4f91c4af5591766add38bad88cbd453e2213357c2b030476ed3\",\"explorer\":\"https://scan.bradbury.genlayer.com/tx/0x830392286596e4f91c4af5591766add38bad88cbd453e2213357c2b030476ed3\",\"status\":\"ACCEPTED\",\"verdict\":\"PAID\",\"why\":\"Merged and credited by ethpq to the caller's wallet, the selected theorem is free of sorry, admit and axiom, and the round ruled that it proves the target as stated.\",\"claim\":\"1/1\",\"evidence\":\"c591a51029a4c873c1de0b5603060a05e331658ce69ce39be28eecb8b8b02552\",\"reward_wei\":\"50000000000000000\"}",
+    "  PASS  exactly one claim is stored on the bounty, and it is PAID",
+    "  PASS  the transaction that paid reports PAID with the claim id its own round carried | 1/1",
+    "  PASS  get_claim(that id) is the same record (claimant, PR, verdict, evidence digest)",
+    "  PASS  the overlapping transaction reports that it stored no ruling and sent no reward, not the other one's PAID | the validators did not agree (UNDETERMINED); nothing was stored or sent",
+    "  PASS  claim-result on that transaction, read later, still says NONE_STORED",
+    "  PASS  the old \"newest claim on the bounty\" read would have shown PAID for it: the steward's bug, reproduced"
+  ],
+  "late": {
+    "tx": "0x976f6d0573941083464d3eab94564a26287aaff3bbf43653aa4d59a86337ed60",
+    "status": "ACCEPTED",
+    "result": {
+      "sent": true,
+      "tx": "0x976f6d0573941083464d3eab94564a26287aaff3bbf43653aa4d59a86337ed60",
+      "explorer": "https://scan.bradbury.genlayer.com/tx/0x976f6d0573941083464d3eab94564a26287aaff3bbf43653aa4d59a86337ed60",
+      "status": "ACCEPTED",
+      "verdict": "NONE_STORED",
+      "why": "this transaction stored no ruling and sent no reward: the contract refused the claim before any round (for example, the bounty was already closed)"
+    },
+    "checks": [
+      {
+        "label": "bounty 1 was already PAID when this claim landed",
+        "ok": true
+      },
+      {
+        "label": "this transaction reports NONE_STORED: refused before any round, no ruling, no reward",
+        "ok": true,
+        "detail": "this transaction stored no ruling and sent no reward: the contract refused the claim before any round (for example, the bounty was already closed)"
+      },
+      {
+        "label": "the bounty still holds exactly one ruling, the earlier PAID one, which the old read would have shown",
+        "ok": true
+      }
+    ]
+  }
+}

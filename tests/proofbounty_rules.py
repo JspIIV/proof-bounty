@@ -101,7 +101,7 @@ check_("the reward goes to the credited wallet, once, on finality", rt.transfers
 check_("the bounty is closed as PAID to that wallet", json.loads(c.bounty("1"))["status"] == "PAID" and json.loads(c.bounty("1"))["paid_to"] == AUTHOR)
 check_("the record carries points, wallet, theorem and digests", rec["points"] == 325 and rec["credited"] == AUTHOR and rec["theorem"] == "GT.stage_tile_correct"
        and len(rec["source_sha256"]) == 64 and len(rec["evidence"]) == 64)
-check_("the record follows from its own facts", m.bound(json.loads(c.bounty("1")) | {"status": "OPEN"}, 1125, AUTHOR, {k: v for k, v in rec.items() if k not in ("ruled_at", "amount")}))
+check_("the record follows from its own facts", m.bound(json.loads(c.bounty("1")) | {"status": "OPEN"}, 1125, AUTHOR, {k: v for k, v in rec.items() if k not in ("ruled_at", "amount", "claim")}))
 check_("a paid bounty takes no more claims", claim(c, "1", "1125")["ok"] is False and len(c.claim_ids) == 1)
 check_("held() drops to zero", c.held() == "0")
 
@@ -223,6 +223,41 @@ for name, change in FORGERIES.items():
 check_("a verdict that does not follow from the record's own facts fails bound()", not m.bound(b, 1125, AUTHOR, dict(honest, verdict="PAID", judged="DOES_NOT_PROVE")))
 check_("a leader that drops a field is refused", not m.claim_agrees(b, 1125, AUTHOR, {k: v for k, v in honest.items() if k != "code_sha256"}))
 check_("a leader that adds a field is refused", not m.claim_agrees(b, 1125, AUTHOR, dict(honest, bonus=1)))
+
+print("\nthe claim id travels with the transaction")
+c = stub.fresh(m)
+post(c)
+outs, real = [], m.gl.vm.run_nondet
+def watched(lead, agree):
+    got = real(lead, agree)
+    outs.append(got)
+    return got
+m.gl.vm.run_nondet = watched
+pr_pages(1125)
+r = claim(c, "1", "1125")
+check_("the round's own output carries the claim id the record is stored under", outs[-1].get("claim") == r["claim"] == "1/1", outs[-1].get("claim"))
+got = json.loads(c.get_claim(r["claim"]))
+check_("get_claim(id) returns that transaction's record, naming its claim and bounty", got["claim"] == "1/1" and got["bounty"] == "1" and got["verdict"] == "PAID")
+n0, k0 = len(c.claim_ids), len(outs)
+pr_pages(1118)
+r2 = claim(c, "1", "1118")
+check_("an overlapping claim that lands after the bounty closed runs no round, stores nothing and returns no claim id",
+       r2["ok"] is False and "claim" not in r2 and len(outs) == k0 and len(c.claim_ids) == n0, r2)
+check_("an id no transaction stored reads as not existing", json.loads(c.get_claim("1/2")) == {"exists": False})
+check_("a round that rules nothing carries no claim id", m.with_claim({"verdict": "UNREADABLE"}, "1/9") == {"verdict": "UNREADABLE"})
+c = stub.fresh(m)
+post(c)
+pr_pages(1125)
+def lies(lead, agree):
+    return real(lambda: dict(lead(), claim="1/7"), agree)
+m.gl.vm.run_nondet = lies
+try:
+    claim(c, "1", "1125")
+    lied = False
+except stub.RoundFailed:
+    lied = True
+check_("validators refuse a leader whose output names a different claim id", lied and len(c.claim_ids) == 0)
+m.gl.vm.run_nondet = real
 
 print("\nfunder-side injection")
 c = stub.fresh(m)

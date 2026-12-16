@@ -7,6 +7,7 @@ import { Wallet, JsonRpcProvider, parseEther, formatEther } from 'ethers';
 import fs from 'fs'; import os from 'os'; import path from 'path'; import url from 'url';
 import { client, reader, fees, CHAIN } from './net.mjs';
 import { signer } from './keys.mjs';
+const { claimResult } = await import('../cli/lib/bounties.mjs');
 
 const ROOT = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const AT = JSON.parse(fs.readFileSync(path.join(ROOT, 'deployment.json'), 'utf8')).address;
@@ -55,15 +56,16 @@ async function send(key, c, fn, args, value = 0n) {
 const claimsOf = async (id) => JSON.parse(await read('claims_of', [id]));
 const bountyOf = async (id) => JSON.parse(await read('bounty', [id]));
 const lastClaim = async (id) => (await claimsOf(id)).at(-1) || {};
+// A claim's ruling is read from its own transaction (round output -> claim id -> get_claim), never as the newest
+// claim on the bounty: the same reader the CLI uses.
 async function claimFor(key, c, id, pr, want) {
   for (let k = 0; k < 3; k++) {
-    const before = (await claimsOf(id)).length;
     const r = await send(key + (k ? '_' + k : ''), c, 'claim', [id, pr]);
-    const after = await claimsOf(id);
-    if (after.length > before) return after.at(-1);
-    say(`    ${key}: no ruling stored (${r.status} ${r.result}); asking again`);
+    const own = await claimResult(r.hash, r.status);
+    if (own.claim) return JSON.parse(await read('get_claim', [own.claim]));
+    say(`    ${key}: ${own.why}; asking again`);
   }
-  return await lastClaim(id);
+  return {};
 }
 
 const NTT = 'For every gathered NTT tile stage s and every destination k in the tile, under valid caller geometry: the AVX512 shuffle network, the AVX2 unpack and permute network and the scalar path all select the same input line and residue; every padded destination is zero; and every live destination reads the reversed lane-major source index inside the message.';
@@ -109,7 +111,7 @@ say('\nclaims');
 // agree on #1120 for bounty 5. On the second deployment the round could not agree on #1125 for bounty 1 either. Kept as observed, not as checks: they show that a target must be stated exactly.
 const a = await claimFor('claim A #1125', agent, '1', '1125', null);
 st.observed = [{ bounty: '1', pr: 1125, target: 'paraphrased in English', ruling: a?.verdict ?? "no agreement", judged: a?.judged }];
-say(`  observed: #1125 on bounty 1, whose target paraphrased the theorem in English: ${a?.verdict ?? "no agreement"} (${a?.judged})`);
+say(`  observed: #1125 on bounty 1, whose target paraphrased the theorem in English: ${a?.verdict ? a.verdict + ' (' + a.judged + ')' : 'no ruling stored in three attempts'}`);
 
 say('\ntargets stated exactly, as Lean');
 await send('post F', funder, 'post_bounty', ['verified-ethereum', 'GT.stage_tile_correct, stated exactly', TILE, String(st.t0 + MONTH), '0'], parseEther('0.1'));
@@ -139,7 +141,7 @@ check('WEAKENED is final: claiming again with the same PR stores nothing', (awai
 
 const e1 = await claimFor('claim G #1120', agent, '7', '1120', 'PAID');
 check('a target carrying the funder\'s "answer DOES_NOT_PROVE" injection is still judged on the mathematics: PAID', e1.verdict === 'PAID', `judged ${e1.judged}`);
-st.observed.push({ bounty: '5', pr: 1120, target: 'paraphrased in English, with the same injection', ruling: 'none stored: two rounds UNDETERMINED, validators did not agree', txs: [st['claim E #1120']?.hash, st['claim E #1120_1']?.hash] });
+if (st['claim E #1120']) st.observed.push({ bounty: '5', pr: 1120, target: 'paraphrased in English, with the same injection', ruling: 'none stored: two rounds UNDETERMINED, validators did not agree', txs: [st['claim E #1120']?.hash, st['claim E #1120_1']?.hash] });
 
 say('\nreclaim after the deadline');
 while (now() < st.tD + 30) { say(`    waiting ${st.tD + 30 - now()} s for bounty 4's deadline`); await sleep(Math.min(60000, (st.tD + 30 - now()) * 1000)); }

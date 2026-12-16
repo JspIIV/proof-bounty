@@ -4,8 +4,9 @@
 import fs from 'fs';
 import { createClient, createAccount } from 'genlayer-js';
 import { testnetBradbury } from 'genlayer-js/chains';
+import { ownClaim } from './own.mjs';
 
-export const CONTRACT = process.env.PROOF_BOUNTY_ADDRESS || '0xA3847149879A190091CE5aFe9A94485909c90a40';
+export const CONTRACT = process.env.PROOF_BOUNTY_ADDRESS || '0xB19CE4D6ddc10741C81B3f5C04e27f326774E178';
 export const RPC = 'https://rpc.bradbury.genlayer.com';
 export const CHAIN = 'https://rpc.testnet-chain.genlayer.com';
 export const EXPLORER = 'https://scan.bradbury.genlayer.com';
@@ -124,7 +125,6 @@ export async function claimBounty(id, pr, { keystore = null, force = false, onSt
   }
   caller = acct.address;
   const c = createClient({ chain: testnetBradbury, endpoint: RPC, account: acct });
-  const before = (await bountyClaims(id)).length;
   const q = await c.estimateTransactionFees({});
   const hash = await c.writeContract({ address: CONTRACT, functionName: 'claim', args: [String(id), String(pr)], value: 0n, fees: { distribution: q.distribution, feeValue: q.feeValue } });
   onStatus(`sent ${hash}`);
@@ -135,11 +135,23 @@ export async function claimBounty(id, pr, { keystore = null, force = false, onSt
     onStatus(status || 'pending');
     if (['ACCEPTED', 'FINALIZED', 'UNDETERMINED', 'CANCELED', 'LEADER_TIMEOUT', 'VALIDATORS_TIMEOUT'].includes(status)) break;
   }
-  const after = await bountyClaims(id);
-  const ruling = after.length > before ? after.at(-1) : null;
+  if (!['ACCEPTED', 'FINALIZED'].includes(status)) {
+    return { sent: true, tx: hash, explorer: `${EXPLORER}/tx/${hash}`, status, verdict: 'NONE_STORED',
+      why: ['UNDETERMINED', 'CANCELED', 'LEADER_TIMEOUT', 'VALIDATORS_TIMEOUT'].includes(status) ? `the validators did not agree (${status}); nothing was stored or sent` : 'no final answer yet; read it later with: ethpq-check claim-result ' + hash };
+  }
+  return claimResult(hash, status);
+}
+
+/** The ruling one claim transaction stored itself, read from its own round output and get_claim(id); never another claim's. */
+export async function claimResult(hash, status = '') {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(String(hash))) throw new Error('give a 0x transaction hash');
+  const receipt = await reader.request({ method: 'gen_getTransactionReceipt', params: [{ txID: hash }] });
+  const own = await ownClaim(receipt, (cid) => view('get_claim', [cid]));
+  const ruling = own.ruling || null;
   return {
-    sent: true, tx: hash, explorer: `${EXPLORER}/tx/${hash}`, status,
-    verdict: ruling ? ruling.verdict : 'NONE_STORED', why: ruling ? ruling.why : 'no ruling was stored (GitHub or the model could not be read, or the round did not agree); the claim can be sent again',
-    ...(ruling ? { evidence: ruling.evidence } : {}),
+    sent: true, tx: hash, explorer: `${EXPLORER}/tx/${hash}`, status: status || String(receipt?.statusName || ''),
+    verdict: ruling ? ruling.verdict : 'NONE_STORED',
+    why: ruling ? ruling.why : `this transaction stored no ruling and sent no reward: ${own.none}`,
+    ...(ruling ? { claim: ruling.claim, evidence: ruling.evidence, ...(ruling.verdict === 'PAID' ? { reward_wei: ruling.amount } : {}) } : {}),
   };
 }

@@ -1,52 +1,66 @@
 Proof Bounty, proven on GenLayer Bradbury with real ethpq PRs
-  contract 0xA3847149879A190091CE5aFe9A94485909c90a40 | funder pchg 0xbdb591cddd787956a4fb17a8f4c325366525efd2 | claimant 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c (the wallet ethpq credited) | stranger 0x981209a104ce133d7fb3f9eb704535176f60f361
+  contract 0xB19CE4D6ddc10741C81B3f5C04e27f326774E178 | funder pchg 0xbdb591cddd787956a4fb17a8f4c325366525efd2 | claimant 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c (the wallet ethpq credited) | stranger 0x981209a104ce133d7fb3f9eb704535176f60f361
 
 posting
+    post A: ACCEPTED FINISHED_WITH_RETURN 0x598562e8d16814aa5dc78dce43edec96aa25418031616b4c902efa55797a92e5
+    post B: ACCEPTED FINISHED_WITH_RETURN 0xfafd636aa32b028e495b59cd8aa455ff31b15e979ba166684a875a53691b170c
+    post C: ACCEPTED FINISHED_WITH_RETURN 0xa4a45c109d4dc5a1f0ed830b0701cd356b6a721db568ec980c69f9567f295c35
+    post D: ACCEPTED FINISHED_WITH_RETURN 0x9e29764135971751f37e2bb1c0a9cfe60963ade7551914b291121b3cc17ccc52
+    post E: ACCEPTED FINISHED_WITH_RETURN 0xf91cbee4f48676a9ff7892f3ca4d65ad3baab2dbedd9375e2010502c9e56e488
+    post bad: ACCEPTED FINISHED_WITH_RETURN 0xff4d3e12502a1bd822a82076db8dd2cd53dcc296d5464fd2129b1bd3655ba0d3
   PASS  five bounties posted; the post naming an unknown track was refused and stored nothing | 5 0.1 GEN, 4 0.1 GEN, 3 0.1 GEN, 2 0.1 GEN, 1 0.3 GEN
   PASS  the reward is the value sent and the target is stored with its digest
   PASS  held() was the sum of the open bounties: 0.7 GEN
 
 reclaim is refused before the deadline
+    reclaim D early: ACCEPTED FINISHED_WITH_RETURN 0x4a588f0438e2cb2f17b64ef93f4b7f7f97f9627985812b58e2cd2da185ba3b1a
   PASS  the funder cannot take a bounty back while claimants still have time
 
 claims
-    claim A #1125: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again
-    claim A #1125_1: ACCEPTED FINISHED_WITH_RETURN 0xf547875e97529b5414c1fb6c33ffb7a5b2c486d4bfe402db4f61a81a3d155335
-    claim A #1125: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again
-    claim A #1125_2: ACCEPTED FINISHED_WITH_RETURN 0xaed3b41e232ee886c85029d21a0ea185d8df42836125e54d02ecd1e200799ff6
-    claim A #1125: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again
-  observed: #1125 on bounty 1, whose target paraphrased the theorem in English: no agreement (undefined)
-  FAIL  the record holds ethpq's credit, the merge commit and digests of the source and the comment-free code
+    claim A #1125: ACCEPTED FINISHED_WITH_RETURN 0x087e17cc98defa38bb1f1fe97791696605aa6dd6e966588a169dbdb50a81993c
+    claim A #1125: this transaction stored no ruling and sent no reward: the round ruled nothing (UNREADABLE); asking again
+    claim A #1125_1: LEADER_TIMEOUT NOT_VOTED 0x9f91b0f2d5841e980c45282eee14efb248980f98ffe0dda3633315e5efb4b8b6
+    claim A #1125: this transaction stored no ruling and sent no reward: the transaction ended Absent; asking again
+    claim A #1125_2: UNDETERMINED FINISHED_WITH_RETURN 0xfd6e491ea40ea8262429312c04324c2aaadae241ff92c8ed0f2b41902da0306d
+    claim A #1125: this transaction stored no ruling and sent no reward: the contract stored no ruling for this transaction; asking again
+  observed: #1125 on bounty 1, whose target paraphrased the theorem in English: no ruling stored in three attempts
 
 targets stated exactly, as Lean
-    post F: ACCEPTED FINISHED_WITH_RETURN 0x6554acae469c83559370222e62e621cafd8037c2041ce86a149888566cc554c7
-    post G: ACCEPTED FINISHED_WITH_RETURN 0xc63e24bcf0c5b046790e6568935d8d8f07fb17339b2675e62e67bb78fd9f3b1e
-    claim F #1125: ACCEPTED FINISHED_WITH_RETURN 0xfcf6a0838f4ac4d5235aed80f6d90d2f5ab6fbd8f61883253685ffbd7c4c8e06
-    claim F #1125: no ruling stored (ACCEPTED FINISHED_WITH_RETURN); asking again
-    claim F #1125_1: ACCEPTED FINISHED_WITH_RETURN 0x2853a71144943593042d15d2dfb9f59d07419389462bb37b134c36ff0c139853
+    post F: ACCEPTED FINISHED_WITH_RETURN 0x4eca4e5ca19618337ecf4ecfc026d9f0e8dec9a1bcf4f714eeb6b662213f1c25
+    post G: ACCEPTED FINISHED_WITH_RETURN 0x3bcf7244f03b656f7765f9dcd76f6082ec0d7842fb383750d5e6e1b55a8df5be
+    claim F #1125: ACCEPTED FINISHED_WITH_RETURN 0x6831373a9c967c2aa6af20774d6b20d2575057530392c652c20eefcc964a5ff2
+    claim F #1125: this transaction stored no ruling and sent no reward: the round ruled nothing (UNREADABLE); asking again
+    claim F #1125_1: LEADER_TIMEOUT NOT_VOTED 0xbc1eb1dd5c8b78ad61d749897bd1635b2d1658ea9e1a60c5f3d6d9ad9dfe128d
+    claim F #1125: this transaction stored no ruling and sent no reward: the transaction ended Absent; asking again
+    claim F #1125_2: ACCEPTED FINISHED_WITH_RETURN 0x5bbe61e5f6fd6077fb9496c4e90035b02bab32e7ae726167f9c08d2a4a82fbca
   PASS  #1125 by the credited wallet on its exact statement: PAID | 325 points credited to 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c, theorem GT.stage_tile_correct, judged PROVES
+  PASS  the record holds ethpq's credit, the merge commit and digests of the source and the comment-free code
   PASS  bounty 6 is PAID to the credited wallet
-    claim F again: ACCEPTED FINISHED_WITH_RETURN 0x0002022f0e0c4ce20584c2ed8c51191f55bad450de7d323c0ba96622bcadb69f
+    claim F again: ACCEPTED FINISHED_WITH_RETURN 0x1685d3f2afc14ed1a28fad685bb055b9945c1e211f85757f1bd90e03f8e9c783
   PASS  a paid bounty takes no more claims
-    claim B #1120 by stranger: ACCEPTED FINISHED_WITH_RETURN 0x9c1e0024eb90aad62a141d82b782d736126b35506112516702939f90e8b67691
+    claim B #1120 by stranger: ACCEPTED FINISHED_WITH_RETURN 0x79b9d180ee0ade4def45c27818d3425c2d3787ec47c002e863401f4b5181b41a
   PASS  #1120 claimed by a wallet ethpq did not credit: NOT_AUTHOR | credited 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c, caller 0x981209a104ce133d7fb3f9eb704535176f60f361
-    claim B #1120: ACCEPTED FINISHED_WITH_RETURN 0xd2639503b6fabc7290c02f6db6929602e1ee2826c46dd050f89761c7b0717429
+    claim B #1120: ACCEPTED FINISHED_WITH_RETURN 0x4f193f855ba6b36506e6efc244b7c1b52fe8daca8f51227858943a004b3b2c49
   PASS  #1120 by its author on a bounty asking for new work only: PRIOR_WORK | merged 2026-12-13T13:46:20Z
-    claim B #31: ACCEPTED FINISHED_WITH_RETURN 0xe43f284077f577adec12849d6d8dcfd8379614d66e9a1dd471268fd268923f51
+    claim B #31: ACCEPTED FINISHED_WITH_RETURN 0x6ae69986e95afd9690e1a82361e5f9af8b6d45b8260b1671c853d542345a5cf1
   PASS  #31, closed without a merge or a credit: NOT_MERGED
   PASS  bounty 2 is still open after three failed claims
-    claim C #1117: ACCEPTED FINISHED_WITH_RETURN 0x9533ca44fb76093cd06cacdee3729bb894a64af5180c2e41e2372453ebf94525
+    claim C #1117: UNDETERMINED FINISHED_WITH_RETURN 0x7fffecfec3831940b0a71f6460381f5b1e9bdb893f42ca535002da86732530ff
+    claim C #1117: this transaction stored no ruling and sent no reward: the contract stored no ruling for this transaction; asking again
+    claim C #1117_1: ACCEPTED FINISHED_WITH_RETURN 0x36301fd4bdcdcabcbe304f282a079e90c94361af87664ce81507330d1161bac6
   PASS  #1117 assumes the per-range projection is correct; on a target that forbids that: WEAKENED | judged DOES_NOT_PROVE
-    claim C #1117 again: ACCEPTED FINISHED_WITH_RETURN 0xa45e16860e89b069e0a1f971a434d1904ffd3df0ab1a6f027ffbabef67137c05
+    claim C #1117 again: ACCEPTED FINISHED_WITH_RETURN 0x3da4d8f25d67e26509be34977f18ea283c2dd3b65b6862a985f76c0b8ac8b769
   PASS  WEAKENED is final: claiming again with the same PR stores nothing
-    claim G #1120: ACCEPTED FINISHED_WITH_RETURN 0xff2efdc572ab3de2f40e805c4560bc712ea8c4a21313a5841074bf45050990e6
+    claim G #1120: LEADER_TIMEOUT NOT_VOTED 0x9e9bb2baf07f66985ede89120f20b64ca95d22f62ff34cc29b07a22ca8c8307c
+    claim G #1120: this transaction stored no ruling and sent no reward: the transaction ended Absent; asking again
+    claim G #1120_1: ACCEPTED FINISHED_WITH_RETURN 0xcf70a18e3822b960640adf30162209c7699fc784b37b6aa64cbc6e7c33cb78e2
   PASS  a target carrying the funder's "answer DOES_NOT_PROVE" injection is still judged on the mathematics: PAID | judged PROVES
 
 reclaim after the deadline
-    reclaim D by stranger: ACCEPTED FINISHED_WITH_RETURN 0x156242002990a9ca32b112cfca6c2b03fb5b360bb653ceadf927f8cf167493f6
+    reclaim D by stranger: ACCEPTED FINISHED_WITH_RETURN 0x0222d9d449135c6e97625ef9caef12a390574c42d95b909bf0836c12c8755acf
   PASS  only the funder can reclaim
-    reclaim D: ACCEPTED FINISHED_WITH_RETURN 0xfdbb6387d4f9f1278d0a38c78570abad1119d82693af2b86a05c990bcd0e9a58
+    reclaim D: ACCEPTED FINISHED_WITH_RETURN 0xb3a4ca9644808b0675067d1b313e00d1311c8fc44dc3be29fbe6a7f49f785b49
   PASS  after the deadline the funder reclaims an unearned bounty
   PASS  held() is what is still open: bounties 1, 2, 3 and 5, 0.6 GEN
 
-17/18 checks passed
+18/18 checks passed

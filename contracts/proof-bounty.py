@@ -361,6 +361,16 @@ def claim_agrees(bounty: dict, pr: int, caller: str, theirs) -> bool:
     return check(bounty, pr, caller) == theirs
 
 
+def with_claim(rec: dict, cid: str) -> dict:
+    """The round's output: the ruling plus the claim id it will be stored under. A ruling that stores nothing
+    carries no id."""
+    if rec.get("verdict") not in RULED:
+        return {"verdict": UNREADABLE}
+    out = dict(rec)
+    out["claim"] = cid
+    return out
+
+
 def _pay(addr: str, amount: int) -> None:
     # Built inside the call so the module loads without an EVM interface (the E104 lesson).
     @gl.evm.contract_interface
@@ -442,24 +452,34 @@ class ProofBounty(gl.contract.Contract):
         if self.final.get(key, None) is not None:
             return json.dumps({"ok": False, "error": "this PR was already ruled " + self.final[key] + " on this bounty; that is final"})
         b = dict(bounty)
+        # The claim id is fixed before the round and carried in the round's own output, so a client reads the id
+        # from the transaction it sent, never from "the newest claim on this bounty", which may be somebody else's.
+        cid = bounty["id"] + "/" + str(len(self.claim_ids) + 1)
 
         def lead() -> dict:
-            return check(b, n, caller)
+            return with_claim(check(b, n, caller), cid)
 
         def agree(leaders_res) -> bool:
             if not isinstance(leaders_res, gl.vm.Return):
                 return False
-            return claim_agrees(b, n, caller, leaders_res.calldata)
+            theirs = leaders_res.calldata
+            if not isinstance(theirs, dict):
+                return False
+            theirs = dict(theirs)
+            if theirs.pop("claim", None) != (cid if theirs.get("verdict") in RULED else None):
+                return False
+            return claim_agrees(b, n, caller, theirs)
 
         got = gl.vm.run_nondet(lead, agree)
-        verdict = str(got.get("verdict", "")) if isinstance(got, dict) else ""
+        got = dict(got) if isinstance(got, dict) else {}
+        carried = got.pop("claim", None)
+        verdict = str(got.get("verdict", ""))
         if verdict not in RULED:
             return json.dumps({"ok": False, "verdict": UNREADABLE, "error": "GitHub or the model could not be read; nothing changed, ask again."})
-        if not bound(b, n, caller, got):
+        if carried != cid or not bound(b, n, caller, got):
             return json.dumps({"ok": False, "verdict": verdict, "error": "the ruling's fields do not follow from its facts; nothing changed."})
         record = dict(got)
-        record.update({"ruled_at": now, "amount": bounty["amount"] if verdict == PAID else "0"})
-        cid = bounty["id"] + "/" + str(len(self.claim_ids) + 1)
+        record.update({"claim": cid, "ruled_at": now, "amount": bounty["amount"] if verdict == PAID else "0"})
         self.claim_ids.append(cid)
         self.claims[cid] = json.dumps(record)
         if verdict in FINAL:
@@ -494,6 +514,12 @@ class ProofBounty(gl.contract.Contract):
     @gl.public.view
     def bounty(self, bounty_id: str) -> str:
         stored = self.bounties.get(str(bounty_id).strip(), None)
+        return stored if stored is not None else json.dumps({"exists": False})
+
+    @gl.public.view
+    def get_claim(self, claim_id: str) -> str:
+        """One stored ruling by the claim id its own transaction carried, or {"exists": false}."""
+        stored = self.claims.get(str(claim_id).strip(), None)
         return stored if stored is not None else json.dumps({"exists": False})
 
     @gl.public.view

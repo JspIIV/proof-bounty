@@ -3,6 +3,7 @@
 //
 //   ethpq-check bounties [--all] [--repo verified-ethereum] [--json]
 //   ethpq-check claim <bountyId> <pr> [--keystore file] [--force] [--json]
+//   ethpq-check claim-result <txHash> [--json]
 //   ethpq-check mcp                      (an MCP server on stdio: list_bounties, claim_bounty)
 //
 // Subcommands live in COMMANDS, so other checks can be added beside these.
@@ -16,6 +17,8 @@ const HELP = `ethpq-check: tools for ethpq contributors and their agents
   claim <bountyId> <pr> [--keystore <file>] [--force] [--json]
                                                claim one with your merged PR; signs with ETHPQ_PRIVATE_KEY,
                                                or a keystore whose password is in ETHPQ_KEYSTORE_PASSWORD
+  claim-result <txHash> [--json]               only the ruling that claim transaction stored itself,
+                                               or NONE_STORED (never another claimant's ruling)
   mcp                                          run as an MCP server on stdio
 
 Proof Bounty pays when a GenLayer round finds your PR merged, credited by ethpq's bot to your wallet,
@@ -50,6 +53,15 @@ const COMMANDS = {
     const res = await claimBounty(id, pr, { keystore, force, onStatus: (s) => { if (!json) process.stderr.write(`  ${s}\n`); } });
     if (json) return console.log(JSON.stringify(res, null, 2));
     if (!res.sent) return console.log(`Not sent: ${res.reason}`);
+    console.log(`${res.verdict}: ${res.why}\n${res.explorer}`);
+  },
+  async 'claim-result'() {
+    const json = flag('--json');
+    const hash = args[1];
+    if (!hash) throw new Error('usage: ethpq-check claim-result <txHash>');
+    const { claimResult } = await import('../lib/bounties.mjs');
+    const res = await claimResult(hash);
+    if (json) return console.log(JSON.stringify(res, null, 2));
     console.log(`${res.verdict}: ${res.why}\n${res.explorer}`);
   },
   async mcp() { await import('../lib/mcp.mjs'); },

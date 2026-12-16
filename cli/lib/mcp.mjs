@@ -1,7 +1,7 @@
 // ethpq-check as an MCP server on stdio: newline-delimited JSON-RPC 2.0, no dependencies beyond the bounty client.
 // stdout carries protocol messages only; anything else goes to stderr.
 import readline from 'readline';
-import { listBounties, claimBounty, CONTRACT } from './bounties.mjs';
+import { listBounties, claimBounty, claimResult, CONTRACT } from './bounties.mjs';
 
 const TOOLS = [
   {
@@ -20,6 +20,11 @@ const TOOLS = [
       force: { type: 'boolean', description: 'send even if the precheck says it would fail' },
     } },
   },
+  {
+    name: 'claim_result',
+    description: 'The ruling one claim transaction stored itself, read from that transaction\'s own round output and get_claim(id). Never another claimant\'s ruling: if the transaction stored none (the bounty was already closed, or the validators did not agree), it says NONE_STORED. Free to call.',
+    inputSchema: { type: 'object', required: ['tx'], properties: { tx: { type: 'string', description: 'the 0x hash of the claim transaction' } } },
+  },
 ];
 
 const send = (msg) => process.stdout.write(JSON.stringify(msg) + '\n');
@@ -29,6 +34,7 @@ const text = (obj, isError = false) => ({ content: [{ type: 'text', text: JSON.s
 async function call(name, a = {}) {
   if (name === 'list_bounties') return text({ contract: CONTRACT, bounties: await listBounties({ all: !!a.all, repo: a.repo || null }) });
   if (name === 'claim_bounty') return text(await claimBounty(a.bounty_id, a.pr, { force: !!a.force }));
+  if (name === 'claim_result') return text(await claimResult(a.tx));
   throw new Error(`unknown tool ${name}`);
 }
 

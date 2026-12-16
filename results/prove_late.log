@@ -1,0 +1,3 @@
+  PASS  bounty 8 was already PAID when this claim landed
+  PASS  this transaction reports NONE_STORED: refused before any round, no ruling, no reward | this transaction stored no ruling and sent no reward: the contract refused the claim before any round (for example, the bounty was already closed)
+  PASS  the bounty still holds exactly one ruling, the earlier PAID one, which the old read would have shown
