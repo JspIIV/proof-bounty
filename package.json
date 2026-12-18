@@ -6,8 +6,9 @@
   "description": "Proof Bounty: GEN posted on a formal target, paid by a GenLayer round to whoever gets a proof of it merged and credited on ethpq",
   "license": "MIT",
   "scripts": {
-    "test": "python tests/proofbounty_rules.py",
-    "test:live": "python tests/proofbounty_rules.py --live"
+    "test": "python tests/proofbounty_rules.py && node --test tests/overlap.test.mjs",
+    "test:live": "python tests/proofbounty_rules.py --live",
+    "test:overlap": "node --test tests/overlap.test.mjs"
   },
   "dependencies": {
     "ethers": "^6.17.0",

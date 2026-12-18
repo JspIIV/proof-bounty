@@ -148,7 +148,15 @@ The same tools as an MCP server on stdio, `list_bounties`, `claim_bounty` and `c
 ```bash
 python tests/proofbounty_rules.py          # 91 checks, offline, against a stub of the GenLayer runtime
 python tests/proofbounty_rules.py --live   # 95: also reads the real PRs #1125, #1120, #1117 and #31 from GitHub
+node --test tests/overlap.test.mjs         # 9 checks: overlapping claims, on the real receipts of the bounty 8 race
 ```
+
+`tests/overlap.test.mjs` runs the reader every client uses (`cli/lib/own.mjs`) on the real Bradbury receipts of the
+race above, saved in `tests/fixtures/`. The contract stub holds what the chain held after the race: one stored claim,
+`8/7 PAID`, which is also the newest claim on the bounty. The first transaction is never shown that `PAID`, in either
+reading order or when both are read at once; the late one stored nothing; a receipt from another sender, or a stored
+claim that differs from the round output in claimant, PR, verdict or evidence, is refused; and only the id in the
+transaction's own round output is ever read.
 
 They cover posting and refusals, every verdict, what the judge is and is not shown, comment stripping, bot
 impersonation, the re-roll block, the claim id carried in the round output, ten forged record fields, dropped and added fields, injection from both sides,
