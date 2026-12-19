@@ -390,16 +390,37 @@ class ProofBounty(gl.contract.Contract):
     claims: gl.storage.TreeMap[str, str]       # "id/seq" -> ruling JSON
     claim_ids: gl.storage.DynArray[str]
     final: gl.storage.TreeMap[str, str]        # "id:track#pr" -> verdict, for WEAKENED and PAID
+    owed: gl.storage.TreeMap[str, str]         # address -> wei it can withdraw, as text; "" -> the total
 
     def __init__(self) -> None:
         pass
 
+    def _credit(self, addr: str, amount: int) -> None:
+        # Settling never sends GEN itself. A transfer only executes when the transaction that emits it pays for the
+        # message, so a settlement sent without that fee would close a bounty and leave the GEN stuck. The amount
+        # is credited instead, and only its owner can withdraw it, paying for their own transfer.
+        if amount <= 0:
+            return
+        self.owed[addr] = str(int(self.owed.get(addr, "0")) + amount)
+        self.owed[""] = str(int(self.owed.get("", "0")) + amount)
+
     def _refuse(self, reason: str) -> str:
-        """A payable call that cannot proceed hands the value back and returns normally: it never raises."""
+        """A payable call that cannot proceed credits the value back and returns normally: it never raises."""
         value = int(gl.message.value)
-        if value > 0:
-            _pay(gl.message.sender_address.as_hex.lower(), value)
+        self._credit(gl.message.sender_address.as_hex.lower(), value)
         return json.dumps({"ok": False, "error": reason, "refunded": str(value)})
+
+    @gl.public.write
+    def withdraw(self) -> str:
+        """Send the caller everything credited to them. Only the owner of a credit can move it."""
+        me = gl.message.sender_address.as_hex.lower()
+        amount = int(self.owed.get(me, "0"))
+        if amount <= 0:
+            return json.dumps({"ok": False, "error": "nothing to withdraw"})
+        self.owed[me] = "0"
+        self.owed[""] = str(int(self.owed.get("", "0")) - amount)
+        _pay(me, amount)
+        return json.dumps({"ok": True, "to": me, "amount": str(amount)})
 
     @gl.public.write.payable
     def post_bounty(self, track: str, title: str, target: str, deadline: str, not_before: str) -> str:
@@ -487,7 +508,7 @@ class ProofBounty(gl.contract.Contract):
         if verdict == PAID:
             bounty.update({"status": "PAID", "paid_to": record["credited"], "paid_pr": record["url"], "closed_at": now})
             self.bounties[bounty["id"]] = json.dumps(bounty)
-            _pay(record["credited"], int(bounty["amount"]))
+            self._credit(record["credited"], int(bounty["amount"]))
         return json.dumps({"ok": verdict == PAID, "verdict": verdict, "why": record["why"], "evidence": record["evidence"], "claim": cid})
 
     @gl.public.write
@@ -506,7 +527,7 @@ class ProofBounty(gl.contract.Contract):
             return json.dumps({"ok": False, "error": "the deadline has not passed; claimants still have " + str(bounty["deadline"] - now) + " s"})
         bounty.update({"status": "RECLAIMED", "closed_at": now})
         self.bounties[bounty["id"]] = json.dumps(bounty)
-        _pay(bounty["funder"], int(bounty["amount"]))
+        self._credit(bounty["funder"], int(bounty["amount"]))
         return json.dumps({"ok": True, "refunded": bounty["amount"]})
 
     # ------------------------------------------------------------------ reads
@@ -543,6 +564,17 @@ class ProofBounty(gl.contract.Contract):
         return str(sum(int(json.loads(self.bounties[i])["amount"]) for i in self.ids if json.loads(self.bounties[i])["status"] == "OPEN"))
 
     @gl.public.view
+    def owed_to(self, address: str) -> str:
+        """Wei credited to this address and not yet withdrawn."""
+        a = str(address).strip().lower()
+        return self.owed.get(a, "0") if a else "0"
+
+    @gl.public.view
+    def owed_total(self) -> str:
+        """Wei credited to anybody and not yet withdrawn. held() + owed_total() is all the GEN the contract keeps."""
+        return self.owed.get("", "0")
+
+    @gl.public.view
     def policy(self) -> str:
         return json.dumps({
             "tracks": [OWNER + "/" + t for t in TRACKS],
@@ -550,5 +582,6 @@ class ProofBounty(gl.contract.Contract):
             "author_when": "the credited wallet equals the submission's attribution wallet and the caller of claim()",
             "sound_when": "the comment-free source uses no sorry, admit or axiom and declares the selected theorem",
             "judge_sees": "the target and the comment-free Lean source only, never the PR's prose",
+            "settlement": "a PAID reward or a reclaimed bounty is credited; each party withdraws its own credit",
             "verdicts": list(RULED), "final_per_pr": list(FINAL), "no_ruling": [UNREADABLE],
         })

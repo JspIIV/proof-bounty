@@ -55,3 +55,13 @@ export async function fees(c, opts = {}) {
   const e = await c.estimateTransactionFees(opts);
   return { distribution: e.distribution, feeValue: e.feeValue };
 }
+// A write that emits a transfer to `to` must also pay for that message (sent on finality), or the transfer is
+// recorded and never runs.
+export async function feesWithTransfer(c, to) {
+  const { AbiCoder } = await import('ethers');
+  const gasLimit = 100000n, maxGasPrice = 1000000000n, budget = gasLimit * maxGasPrice;
+  const feeParams = AbiCoder.defaultAbiCoder().encode(['uint256', 'uint256'], [gasLimit, maxGasPrice]);
+  const messageAllocations = [{ messageType: 0, onAcceptance: false, recipient: to, budget, feeParams }];
+  const e = await c.estimateTransactionFees({ totalMessageFees: budget, messageAllocations });
+  return { distribution: e.distribution, feeValue: e.feeValue, messageAllocations };
+}

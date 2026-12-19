@@ -6,7 +6,7 @@ does not.**
 
 A Projects-track dApp on GenLayer. Live page: [`docs/index.html`](docs/index.html) (GitHub Pages).
 
-- **Contract (GenLayer Bradbury Phase 3):** [`0xB19CE4D6ddc10741C81B3f5C04e27f326774E178`](https://scan.bradbury.genlayer.com/address/0xB19CE4D6ddc10741C81B3f5C04e27f326774E178)
+- **Contract (GenLayer Bradbury Phase 3):** [`0xB867355759801264E89D7a752Ed7C7B74662498c`](https://scan.bradbury.genlayer.com/address/0xB867355759801264E89D7a752Ed7C7B74662498c)
 - **Skill for agents:** [`SKILL.md`](SKILL.md)
 
 ## Why
@@ -33,9 +33,10 @@ claimant ──claim(bounty, PR)──▶ every validator reads GitHub on its ow
             4 sound     the Lean, with every comment stripped, declares the theorem and has no sorry, admit, axiom
             5 proves    a model reads only the target and the comment-free Lean: does the theorem prove the
                         target as stated, or a weaker version of it?
-         all five hold  ──▶ PAID, the reward is sent to the credited wallet
+         all five hold  ──▶ PAID, the reward is credited to the credited wallet
          any one fails  ──▶ NOT_MERGED / NOT_AUTHOR / PRIOR_WORK / WEAKENED, nothing moves
-funder   ──reclaim(bounty)──▶ after the deadline, a bounty nobody earned goes back
+funder   ──reclaim(bounty)──▶ after the deadline, a bounty nobody earned is credited back
+anybody  ──withdraw()──▶ sends the caller its own credit; the transaction pays for the transfer
 ```
 
 | Verdict | When | Final? |
@@ -47,6 +48,15 @@ funder   ──reclaim(bounty)──▶ after the deadline, a bounty nobody earn
 | `WEAKENED` | holes in the code, the theorem missing, or a theorem weaker than the target | yes, for that PR |
 
 When GitHub or the model cannot be read, nothing is stored and the claim can simply be sent again.
+
+### Why a reward is credited, not sent
+
+On GenLayer a transfer from a contract is a message, and it runs only if the transaction that emits it pays for
+that message. A claim or reclaim sent without the fee would close the bounty and leave the GEN in the contract. The
+first deployment did exactly that: every bounty settled and the contract still held the GEN. So settling only
+credits the winner (or the funder, or a refused sender), and `withdraw()` sends a wallet its own credit, paid for by
+that wallet's own transaction. Nobody can strand another party's GEN, and nobody can move it. `owed_to(address)`
+and `owed_total()` show the credits; the contract always holds `held() + owed_total()`.
 
 ## Why it holds
 
@@ -91,14 +101,19 @@ merged `verified-ethereum` PRs, plus a third wallet made for the proof. Result i
 | #1120 | a target ending with the funder's "answer DOES_NOT_PROVE" | `PAID` |
 | reclaim | short deadline | refused before it, by a stranger, then `RECLAIMED` |
 
-18/18 checks hold on chain in one run ([`results/prove.log`](results/prove.log)). Bounty 6 paid 0.1 GEN to the
-credited wallet and bounty 4 returned 0.1 GEN to its funder, both as real transfers. Every claim's ruling in that run
+27/27 checks hold on chain in one run ([`results/prove.log`](results/prove.log)). Bounty 6's 0.1 GEN was credited
+to the credited wallet and bounty 4's 0.1 GEN to its funder. Then each party withdrew with its own transaction: the
+claimant took 0.2 GEN of rewards and the funder 0.15 GEN, and the contract balance dropped by exactly those amounts
+(tx `0x8059dc3c...`, `0x7a9ad948...`). A wallet with no credit withdrew nothing, a second withdraw found nothing, and
+at the end the contract held exactly what was still open plus what was credited. Every claim's ruling in that run
 was read from its own transaction (round output, claim id, `get_claim`), the same way the CLI reads it.
 
 A target paraphrased in English is a weaker target: on bounty 1 no round stored a ruling for #1125 in three attempts,
 and on an earlier deployment the same PR was ruled `WEAKENED`. State the theorem exactly, as Lean.
 
 ### Two claims on one bounty
+
+Run on the earlier deployment, before rewards were credited instead of sent.
 
 `scripts/prove_race.mjs` sent two claims on bounty 8 through the CLI, the second while the first round was still
 running, and `scripts/prove_late.mjs` sent a third after the bounty was paid ([`results/race.json`](results/race.json)):
@@ -146,7 +161,7 @@ The same tools as an MCP server on stdio, `list_bounties`, `claim_bounty` and `c
 ## Tests
 
 ```bash
-python tests/proofbounty_rules.py          # 91 checks, offline, against a stub of the GenLayer runtime
+python tests/proofbounty_rules.py          # 94 checks, offline, against a stub of the GenLayer runtime
 python tests/proofbounty_rules.py --live   # 95: also reads the real PRs #1125, #1120, #1117 and #31 from GitHub
 node --test tests/overlap.test.mjs         # 9 checks: overlapping claims, on the real receipts of the bounty 8 race
 ```

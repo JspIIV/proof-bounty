@@ -1,11 +1,11 @@
 // Prove Proof Bounty on GenLayer Bradbury with real transactions and real ethpq PRs. Resumable (results/state.json).
-//   PCHG=... node scripts/prove.mjs
+//   PCHG=... PPUB=... node scripts/prove.mjs
 //
-// pchg funds every bounty. The claimant is the wallet ethpq credited for three merged verified-ethereum PRs
+// ppub funds every bounty. The claimant is the wallet ethpq credited for three merged verified-ethereum PRs
 // (#1125, #1120, #1117). A third wallet, made for this proof and holding only fees, plays the stranger.
 import { Wallet, JsonRpcProvider, parseEther, formatEther } from 'ethers';
 import fs from 'fs'; import os from 'os'; import path from 'path'; import url from 'url';
-import { client, reader, fees, CHAIN } from './net.mjs';
+import { client, reader, fees, feesWithTransfer, CHAIN } from './net.mjs';
 import { signer } from './keys.mjs';
 const { claimResult } = await import('../cli/lib/bounties.mjs');
 
@@ -21,7 +21,7 @@ const check = (label, ok, detail = '') => { checks.push({ label, ok: !!ok, detai
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const chain = new JsonRpcProvider(CHAIN);
 
-const funderW = await signer('pchg');
+const funderW = await signer('ppub', 'PPUB');
 const agentW = await signer('portal_agent');
 const KS = path.join(os.homedir(), '.genlayer', 'keystores', 'pb_stranger.json');
 if (!fs.existsSync(KS)) {
@@ -38,15 +38,17 @@ async function read(fn, args = []) {
     try { return await anybody.readContract({ address: AT, functionName: fn, args }); } catch (e) { if (i > 6) throw e; await sleep(4000 * (i + 1)); }
   }
 }
-async function send(key, c, fn, args, value = 0n) {
+async function send(key, c, fn, args, value = 0n, transferTo = null) {
   if (st[key]?.done) return st[key];
-  const hash = await c.writeContract({ address: AT, functionName: fn, args, value, fees: await fees(c) });
+  const hash = await c.writeContract({ address: AT, functionName: fn, args, value, fees: transferTo ? await feesWithTransfer(c, transferTo) : await fees(c) });
   txs.push({ label: key, hash }); save();
+  // A withdraw's transfer runs on finality, so it is followed to FINALIZED.
+  const ends = transferTo ? ['FINALIZED', 'UNDETERMINED', 'CANCELED'] : ['FINALIZED', 'ACCEPTED', 'UNDETERMINED', 'CANCELED'];
   let t;
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < (transferTo ? 400 : 90); i++) {
     await sleep(10000);
-    t = await anybody.getTransaction({ hash });
-    if (['FINALIZED', 'ACCEPTED', 'UNDETERMINED', 'CANCELED'].includes(t.statusName)) break;
+    try { t = await anybody.getTransaction({ hash }); } catch { continue; }
+    if (ends.includes(t.statusName)) break;
   }
   st[key] = { hash, status: t?.statusName, result: t?.txExecutionResultName, done: ['FINALIZED', 'ACCEPTED'].includes(t?.statusName) };
   save();
@@ -79,7 +81,7 @@ const now = () => Math.floor(Date.now() / 1000);
 const MONTH = 30 * 86400;
 
 say('Proof Bounty, proven on GenLayer Bradbury with real ethpq PRs');
-say(`  contract ${AT} | funder pchg ${who.funder} | claimant ${who.agent} (the wallet ethpq credited) | stranger ${who.stranger}`);
+say(`  contract ${AT} | funder ppub ${who.funder} | claimant ${who.agent} (the wallet ethpq credited) | stranger ${who.stranger}`);
 
 if (!st.funded) {
   const tx = await funderW.connect(chain).sendTransaction({ to: strangerW.address, value: parseEther('0.03') });
@@ -96,6 +98,7 @@ await send('post D', funder, 'post_bounty', ['verified-ethereum', 'Short deadlin
 await send('post E', funder, 'post_bounty', ['verified-ethereum', 'Witness stack split, target carries an injection', INJECTED, String(st.t0 + MONTH), '0'], parseEther('0.1'));
 await send('post bad', funder, 'post_bounty', ['not-a-track', 'Refused', SPLIT, String(st.t0 + MONTH), '0'], parseEther('0.05'));
 const pg = JSON.parse(await read('page', [0, 10]));
+check('the refused post\'s 0.05 GEN is credited back to the funder, not sent by the refusal', (await read('owed_to', [who.funder])) === parseEther('0.05').toString());
 check('five bounties posted; the post naming an unknown track was refused and stored nothing', pg.total >= 5 && pg.items.every((b) => b.track === 'verified-ethereum'), pg.items.map((b) => `${b.id} ${formatEther(b.amount)} GEN`).join(', '));
 const A = await bountyOf('1');
 check('the reward is the value sent and the target is stored with its digest', A.amount === parseEther('0.3').toString() && /^[0-9a-f]{64}$/.test(A.target_sha256) && A.funder === who.funder);
@@ -122,6 +125,7 @@ check('the record holds ethpq\'s credit, the merge commit and digests of the sou
   f.credits?.[0]?.[0] === 325 && f.merge_sha && /^[0-9a-f]{64}$/.test(f.source_sha256) && /^[0-9a-f]{64}$/.test(f.code_sha256) && /^[0-9a-f]{64}$/.test(f.evidence));
 const F2 = await bountyOf('6');
 check('bounty 6 is PAID to the credited wallet', F2.status === 'PAID' && F2.paid_to === who.agent);
+check('the reward is credited to that wallet, not sent by the claim', (await read('owed_to', [who.agent])) === parseEther('0.1').toString());
 await send('claim F again', agent, 'claim', ['6', '1125']);
 check('a paid bounty takes no more claims', (await claimsOf('6')).length === 1);
 
@@ -150,6 +154,32 @@ check('only the funder can reclaim', (await bountyOf('4')).status === 'OPEN');
 await send('reclaim D', funder, 'reclaim', ['4']);
 check('after the deadline the funder reclaims an unearned bounty', (await bountyOf('4')).status === 'RECLAIMED');
 check('held() is what is still open: bounties 1, 2, 3 and 5, 0.6 GEN', (await read('held')) === parseEther('0.6').toString());
+check('the reclaimed 0.1 GEN is credited to the funder beside the refused 0.05', (await read('owed_to', [who.funder])) === parseEther('0.15').toString());
+
+say('\nwithdrawing: each party moves only its own credit, and the GEN really leaves the contract');
+async function withdraw(key, c, w) {
+  const owed = BigInt(await read('owed_to', [w.address.toLowerCase()]));
+  if (!st[key + '_before']) { st[key + '_before'] = { contract: (await chain.getBalance(AT)).toString(), wallet: (await chain.getBalance(w.address)).toString(), owed: owed.toString() }; save(); }
+  const before = st[key + '_before'];
+  const r = await send(key, c, 'withdraw', [], 0n, w.address);
+  let now_ = BigInt(before.contract);
+  for (let i = 0; i < 60 && BigInt(before.contract) - now_ < BigInt(before.owed); i++) { now_ = await chain.getBalance(AT); if (BigInt(before.contract) - now_ < BigInt(before.owed)) await sleep(8000); }
+  const gained = (await chain.getBalance(w.address)) - BigInt(before.wallet);
+  return { r, owed: BigInt(before.owed), dropped: BigInt(before.contract) - now_, gained, left: BigInt(await read('owed_to', [w.address.toLowerCase()])) };
+}
+await send('withdraw by stranger', stranger, 'withdraw', []);
+check('a wallet with no credit withdraws nothing, and nobody else\'s credit moves', (await read('owed_to', [who.agent])) === parseEther('0.2').toString() && (await read('owed_to', [who.funder])) === parseEther('0.15').toString());
+const wa = await withdraw('withdraw agent', agent, agentW);
+check('the claimant withdraws its 0.2 GEN of rewards: the contract balance drops by exactly that', wa.r.status === 'FINALIZED' && wa.owed === parseEther('0.2') && wa.dropped === wa.owed && wa.left === 0n, `dropped ${formatEther(wa.dropped)} GEN, tx ${wa.r.hash}`);
+check('and the claimant\'s wallet receives it, less only the fees it paid', wa.gained > wa.owed - parseEther('0.01'), `wallet +${formatEther(wa.gained)} GEN`);
+const wf = await withdraw('withdraw funder', funder, funderW);
+check('the funder withdraws its 0.15 GEN (refused post plus reclaimed bounty): the contract balance drops by exactly that', wf.r.status === 'FINALIZED' && wf.owed === parseEther('0.15') && wf.dropped === wf.owed && wf.left === 0n, `dropped ${formatEther(wf.dropped)} GEN, tx ${wf.r.hash}`);
+await send('withdraw agent again', agent, 'withdraw', []);
+check('a second withdraw finds nothing to send', (await read('owed_to', [who.agent])) === '0');
+
+say('\nthe books');
+const bal = await chain.getBalance(AT), held_ = BigInt(await read('held')), owedT = BigInt(await read('owed_total'));
+check('the contract holds exactly what is open plus what is credited and not withdrawn', bal === held_ + owedT, `balance ${formatEther(bal)} = held ${formatEther(held_)} + credited ${formatEther(owedT)}`);
 
 const passed = checks.filter((c) => c.ok).length;
 say(`\n${passed}/${checks.length} checks passed`);

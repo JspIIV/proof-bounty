@@ -71,6 +71,18 @@ def claim(c, bid, pr, sender=AUTHOR):
     return json.loads(c.claim(bid, pr))
 
 
+def drain(c):
+    """Settling never emits a transfer; each party with a credit withdraws it, and those transfers are returned."""
+    assert rt.transfers == [], ("settling emitted a transfer", rt.transfers)
+    for who in (FUNDER, AUTHOR, STRANGER):
+        if int(c.owed_to(who)) > 0:
+            stub.as_(m, rt, who, 0)
+            assert json.loads(c.withdraw())["ok"]
+    out = list(rt.transfers)
+    rt.transfers.clear()
+    return out
+
+
 def last(c):
     return json.loads(c.claims[c.claim_ids[-1]])
 
@@ -87,7 +99,7 @@ for label, kw in [("no value", {"value": 0}), ("an unknown track", {"track": "ot
                   ("not_before after the deadline", {"not_before": str(rt.clock + 30 * DAY)})]:
     rt.transfers.clear()
     r = post(c, **kw)
-    refunded = kw.get("value", 1) == 0 or rt.transfers == [(FUNDER, 10 ** 18, "finalized")]
+    refunded = kw.get("value", 1) == 0 or drain(c) == [(FUNDER, 10 ** 18, "finalized")]
     check_("refused without raising, value handed back: " + label, r["ok"] is False and refunded, r)
 check_("refused posts store nothing", len(c.ids) == 1)
 
@@ -97,7 +109,12 @@ rt.transfers.clear()
 r = claim(c, "1", "1125")
 rec = last(c)
 check_("a merged, credited, sound PR that proves the target is PAID", r["verdict"] == "PAID", r)
-check_("the reward goes to the credited wallet, once, on finality", rt.transfers == [(AUTHOR, 10 ** 18, "finalized")], rt.transfers)
+check_("the reward is credited to the credited wallet, not sent by the claim", c.owed_to(AUTHOR) == str(10 ** 18) and rt.transfers == [])
+stub.as_(m, rt, STRANGER, 0)
+check_("a stranger cannot withdraw the author's credit", json.loads(c.withdraw())["ok"] is False and rt.transfers == [] and c.owed_to(AUTHOR) == str(10 ** 18))
+check_("the author withdraws it, once, on finality", drain(c) == [(AUTHOR, 10 ** 18, "finalized")] and c.owed_to(AUTHOR) == "0" and c.owed_total() == "0")
+stub.as_(m, rt, AUTHOR, 0)
+check_("a second withdraw sends nothing", json.loads(c.withdraw())["ok"] is False and rt.transfers == [])
 check_("the bounty is closed as PAID to that wallet", json.loads(c.bounty("1"))["status"] == "PAID" and json.loads(c.bounty("1"))["paid_to"] == AUTHOR)
 check_("the record carries points, wallet, theorem and digests", rec["points"] == 325 and rec["credited"] == AUTHOR and rec["theorem"] == "GT.stage_tile_correct"
        and len(rec["source_sha256"]) == 64 and len(rec["evidence"]) == 64)
@@ -146,7 +163,7 @@ rt.transfers.clear()
 check_("a stranger claiming someone else's credited PR is NOT_AUTHOR", claim(c, "1", "1120", sender=STRANGER)["verdict"] == "NOT_AUTHOR")
 pr_pages(1121, attribution=STRANGER)
 check_("a credit to a wallet other than the attribution is NOT_AUTHOR", claim(c, "1", "1121")["verdict"] == "NOT_AUTHOR")
-check_("nothing moved", rt.transfers == [])
+check_("nothing moved", drain(c) == [])
 check_("the funder cannot claim their own bounty", claim(c, "1", "1120", sender=FUNDER)["ok"] is False)
 
 print("\nprior work")
@@ -282,7 +299,7 @@ pr_pages(1125)
 check_("no claim after the deadline", claim(c, "1", "1125")["ok"] is False and len(c.claim_ids) == 0)
 rt.transfers.clear()
 stub.as_(m, rt, FUNDER)
-check_("after the deadline the funder reclaims", json.loads(c.reclaim("1"))["ok"] and rt.transfers == [(FUNDER, 10 ** 18, "finalized")])
+check_("after the deadline the funder reclaims", json.loads(c.reclaim("1"))["ok"] and drain(c) == [(FUNDER, 10 ** 18, "finalized")])
 check_("the bounty is RECLAIMED and cannot be reclaimed twice", json.loads(c.bounty("1"))["status"] == "RECLAIMED" and json.loads(c.reclaim("1"))["ok"] is False)
 rt.clock -= DAY + 1
 

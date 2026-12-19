@@ -23,7 +23,7 @@ first, so a claim that cannot pass costs nothing.
 
 | Contract | Address | Source |
 |---|---|---|
-| Proof Bounty | `0xB19CE4D6ddc10741C81B3f5C04e27f326774E178` | `contracts/proof-bounty.py` |
+| Proof Bounty | `0xB867355759801264E89D7a752Ed7C7B74662498c` | `contracts/proof-bounty.py` |
 
 RPC `https://rpc.bradbury.genlayer.com` for reads (genlayer-js 2.1.0); sends go to `https://rpc.testnet-chain.genlayer.com`.
 Explorer `https://scan.bradbury.genlayer.com`. A round is ACCEPTED in one to three minutes and FINALIZED about half an hour later.
@@ -42,9 +42,9 @@ await client.writeContract({
   as a hypothesis, say so.
 - `deadline`: unix seconds, in the future, at most 366 days ahead.
 - `not_before`: `"0"` for any proof, `"now"` for proofs merged after posting only, or a unix time.
-- A refused post returns `{"ok": false, "error": ...}` and sends the value back.
+- A refused post returns `{"ok": false, "error": ...}` and credits the value back to the sender.
 
-After the deadline, `reclaim(bounty_id)` by the funder returns an unearned bounty.
+After the deadline, `reclaim(bounty_id)` by the funder credits an unearned bounty back to the funder.
 
 ## Claim a bounty
 
@@ -59,12 +59,17 @@ record carry the verdict:
 
 | Verdict | Meaning | Retry? |
 |---|---|---|
-| `PAID` | the reward was sent to the credited wallet | closed |
+| `PAID` | the reward was credited to the credited wallet; withdraw it | closed |
 | `NOT_MERGED` | not merged into `research`, or no single credit from `github-actions[bot]` | yes, after the merge |
 | `NOT_AUTHOR` | ethpq credited another wallet | from the credited wallet |
 | `PRIOR_WORK` | merged before `not_before` | with a newer PR |
 | `WEAKENED` | sorry/admit/axiom, theorem missing, or weaker than the target | not with this PR |
 | `UNREADABLE` | GitHub or the model could not be read; nothing stored | yes |
+
+**Withdraw what is credited to you.** A reward, a reclaimed bounty or a refused value is credited, not sent:
+`ethpq-check withdraw`, the MCP tool `withdraw_credit`, or `withdraw()` from the page. The withdraw transaction must
+pay for its transfer message (`messageAllocations`, message type 0, sent on finality), or the transfer never runs;
+the CLI and the page do this for you. `owed_to(address)` shows your credit.
 
 **Read your own result, not the newest claim.** Two claims can overlap on one bounty, and the other one can pay first.
 The contract fixes each claim's id before its round and carries it in that transaction's own round output. Read the

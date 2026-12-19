@@ -1,11 +1,11 @@
 // Deploy Proof Bounty on GenLayer Bradbury. It takes no arguments.
-//   PCHG=... node scripts/deploy.mjs
+//   PCHG=... PADV=... node scripts/deploy.mjs   (padv deploys and funds)
 import fs from 'fs'; import path from 'path'; import url from 'url';
 import { client, fees, EXPLORER } from './net.mjs';
 import { signer } from './keys.mjs';
 
 const ROOT = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..');
-const w = await signer('pchg');
+const w = await signer('padv', 'PADV');
 const c = client(w.privateKey);
 const code = fs.readFileSync(path.join(ROOT, 'contracts', 'proof-bounty.py'), 'utf8');
 const hash = await c.deployContract({ code, args: [], fees: await fees(c) });

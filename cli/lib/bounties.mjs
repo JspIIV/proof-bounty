@@ -6,7 +6,7 @@ import { createClient, createAccount } from 'genlayer-js';
 import { testnetBradbury } from 'genlayer-js/chains';
 import { ownClaim } from './own.mjs';
 
-export const CONTRACT = process.env.PROOF_BOUNTY_ADDRESS || '0xB19CE4D6ddc10741C81B3f5C04e27f326774E178';
+export const CONTRACT = process.env.PROOF_BOUNTY_ADDRESS || '0xB867355759801264E89D7a752Ed7C7B74662498c';
 export const RPC = 'https://rpc.bradbury.genlayer.com';
 export const CHAIN = 'https://rpc.testnet-chain.genlayer.com';
 export const EXPLORER = 'https://scan.bradbury.genlayer.com';
@@ -140,6 +140,35 @@ export async function claimBounty(id, pr, { keystore = null, force = false, onSt
       why: ['UNDETERMINED', 'CANCELED', 'LEADER_TIMEOUT', 'VALIDATORS_TIMEOUT'].includes(status) ? `the validators did not agree (${status}); nothing was stored or sent` : 'no final answer yet; read it later with: ethpq-check claim-result ' + hash };
   }
   return claimResult(hash, status);
+}
+
+/** GEN credited to an address (a paid reward, a reclaimed bounty or a refused value), in wei, not yet withdrawn. */
+export async function creditOf(address) { return BigInt(await reader.readContract({ address: CONTRACT, functionName: 'owed_to', args: [String(address).toLowerCase()] })); }
+
+/** Withdraw everything credited to the signer. The transaction pays for its transfer message, or the GEN would not move. */
+export async function withdrawCredit({ keystore = null, onStatus = () => {} } = {}) {
+  const acct = await accountFrom(keystore);
+  const owed = await creditOf(acct.address);
+  if (owed <= 0n) return { sent: false, reason: 'nothing is credited to ' + acct.address };
+  caller = acct.address;
+  const c = createClient({ chain: testnetBradbury, endpoint: RPC, account: acct });
+  const { AbiCoder } = await import('ethers');
+  const gasLimit = 100000n, maxGasPrice = 1000000000n, budget = gasLimit * maxGasPrice;
+  const feeParams = AbiCoder.defaultAbiCoder().encode(['uint256', 'uint256'], [gasLimit, maxGasPrice]);
+  const messageAllocations = [{ messageType: 0, onAcceptance: false, recipient: acct.address, budget, feeParams }];
+  const q = await c.estimateTransactionFees({ totalMessageFees: budget, messageAllocations });
+  const hash = await c.writeContract({ address: CONTRACT, functionName: 'withdraw', args: [], value: 0n, fees: { distribution: q.distribution, feeValue: q.feeValue, messageAllocations } });
+  onStatus(`sent ${hash}`);
+  let status = '';
+  for (let i = 0; i < 120; i++) {
+    await sleep(10000);
+    try { status = (await reader.getTransaction({ hash })).statusName; } catch {}
+    onStatus(status || 'pending');
+    if (['FINALIZED', 'UNDETERMINED', 'CANCELED', 'LEADER_TIMEOUT', 'VALIDATORS_TIMEOUT'].includes(status)) break;
+  }
+  const left = await creditOf(acct.address);
+  return { sent: true, tx: hash, explorer: `${EXPLORER}/tx/${hash}`, status, credited_before: String(owed), credited_now: String(left),
+    note: left === 0n && status === 'FINALIZED' ? 'withdrawn; the transfer runs on finality' : 'not final yet; check your balance later' };
 }
 
 /** The ruling one claim transaction stored itself, read from its own round output and get_claim(id); never another claim's. */

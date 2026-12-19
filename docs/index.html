@@ -163,6 +163,10 @@ footer { padding: 30px 0 60px; color: var(--dim); font-size: 13px; border-top: 1
         <h3 style="margin-top:14px">Reclaim</h3>
         <p class="meta" style="margin:0">After the deadline, the funder takes back a bounty nobody earned.</p>
         <div class="row2"><select id="r-id"></select><button class="btn ghost" id="r-go">Reclaim</button></div>
+        <h3 style="margin-top:14px">Withdraw</h3>
+        <p class="meta" style="margin:0">A paid reward or a reclaimed bounty is credited, not sent: a transfer only runs when the transaction that emits it pays for the message, so nobody can strand your GEN by skipping that fee. You withdraw your own credit, and the withdraw pays for its transfer.</p>
+        <p class="meta" id="mine" style="margin:0"></p>
+        <button class="btn ghost" id="w-go">Withdraw to my wallet</button>
       </div>
     </div>
   </section>
@@ -173,9 +177,9 @@ footer { padding: 30px 0 60px; color: var(--dim); font-size: 13px; border-top: 1
 <script type="module">
 import { createClient, abi } from "https://esm.sh/genlayer-js@2.1.0?bundle";
 import { testnetBradbury } from "https://esm.sh/genlayer-js@2.1.0/chains?bundle";
-import { parseEther, formatEther } from "https://esm.sh/ethers@6.13.4";
+import { parseEther, formatEther, AbiCoder } from "https://esm.sh/ethers@6.13.4";
 
-const AT = "0xB19CE4D6ddc10741C81B3f5C04e27f326774E178";
+const AT = "0xB867355759801264E89D7a752Ed7C7B74662498c";
 const RPC = "https://rpc.bradbury.genlayer.com", CHAIN_RPC = "https://rpc.testnet-chain.genlayer.com";
 const EXPLORER = "https://scan.bradbury.genlayer.com";
 const CHAIN_ID_HEX = "0x107d";
@@ -266,7 +270,8 @@ function claimHtml(c) {
 async function draw() {
   try {
     const pg = JSON.parse(await view("page", [0, 50]));
-    $("held").textContent = `${pg.total} bounties. Held for open bounties: ${gen(await view("held"))}.`;
+    $("held").textContent = `${pg.total} bounties. Held for open bounties: ${gen(await view("held"))}. Credited, not yet withdrawn: ${gen(await view("owed_total"))}.`;
+    $("mine").textContent = account ? `Credited to you: ${gen(await view("owed_to", [String(account).toLowerCase()]))}.` : "Connect a wallet to see your credit.";
     const open = pg.items.filter((b) => b.status === "OPEN");
     $("c-id").innerHTML = open.map((b) => `<option value="${esc(b.id)}">#${esc(b.id)} ${esc(b.title)} (${esc(gen(b.amount))})</option>`).join("") || "<option>none open</option>";
     $("r-id").innerHTML = open.map((b) => `<option value="${esc(b.id)}">#${esc(b.id)} ${esc(b.title)}</option>`).join("") || "<option>none open</option>";
@@ -323,13 +328,23 @@ async function follow(hash, what) {
     if (["UNDETERMINED", "CANCELED", "LEADER_TIMEOUT", "VALIDATORS_TIMEOUT"].includes(name)) { say(`${what}: ${name}. Nothing changed; you can try again.`, "bad"); return; }
   }
 }
+// A withdraw emits one transfer, which runs only if this transaction pays for the message (messageType 0, sent on
+// finality). Every other call sends no GEN and needs only the plain fee.
+async function feesFor(gl, transferTo) {
+  if (!transferTo) { const q = await gl.estimateTransactionFees({}); return { distribution: q.distribution, feeValue: q.feeValue }; }
+  const gasLimit = 100000n, maxGasPrice = 1000000000n, budget = gasLimit * maxGasPrice;
+  const feeParams = AbiCoder.defaultAbiCoder().encode(["uint256", "uint256"], [gasLimit, maxGasPrice]);
+  const messageAllocations = [{ messageType: 0, onAcceptance: false, recipient: transferTo, budget, feeParams }];
+  const q = await gl.estimateTransactionFees({ totalMessageFees: budget, messageAllocations });
+  return { distribution: q.distribution, feeValue: q.feeValue, messageAllocations };
+}
 async function write(btn, what, fn, args, value = 0n) {
   btn.disabled = true;
   try {
     const gl = await ensureWallet();
-    const quote = await gl.estimateTransactionFees({});
+    const fees = await feesFor(gl, fn === "withdraw" ? account : null);
     say("Approve in your wallet ...", "busy");
-    const hash = await gl.writeContract({ address: AT, functionName: fn, args, value, fees: { distribution: quote.distribution, feeValue: quote.feeValue } });
+    const hash = await gl.writeContract({ address: AT, functionName: fn, args, value, fees });
     await follow(hash, what);
   } catch (e) { say(reasonOf(e), "bad"); }
   btn.disabled = false;
@@ -342,6 +357,7 @@ $("p-go").onclick = () => {
 };
 $("c-go").onclick = () => write($("c-go"), "Claim, validators are reading GitHub", "claim", [$("c-id").value, $("c-pr").value.trim()]);
 $("r-go").onclick = () => write($("r-go"), "Reclaim", "reclaim", [$("r-id").value]);
+$("w-go").onclick = () => write($("w-go"), "Withdraw", "withdraw", []);
 if (window.ethereum) window.ethereum.request({ method: "eth_accounts" }).then((a) => { if (a && a[0]) { account = a[0]; $("connect").textContent = short(account); } }).catch(() => {});
 draw();
 </script>
