@@ -1,0 +1,33 @@
+contract 0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E
+post 0x2a2e044ae66e0470f4651b0ef94241f76c99899c09b623db82dbc50661dcf45b
+bounty 8: {"id":"8","funder":"0x80519c53f10d731e4ff83a7d9acd69cf98da6258","track":"verified-ethereum","title":"GT.stage_tile_corre
+  [first]  sent 0x608f1cf3e6b82d678c23c73964e7be4aa6f2297b58f7ac97e4232d0e96bcf1e5
+  [first]  PROPOSING
+  [second] sent 0x838d331e280c480b6edbc1fc89c06df3a4238e4947522810240b686b1e62dc59
+  [first]  PROPOSING
+  [second] PENDING
+  [first]  PROPOSING
+  [second] PENDING
+  [first]  PROPOSING
+  [second] PENDING
+  [first]  PROPOSING
+  [second] PENDING
+  [first]  PROPOSING
+  [first]  LEADER_TIMEOUT
+  [second] PROPOSING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] PROPOSING
+  [second] LEADER_TIMEOUT
+first  {"sent":true,"tx":"0x608f1cf3e6b82d678c23c73964e7be4aa6f2297b58f7ac97e4232d0e96bcf1e5","explorer":"https://scan.bradbury.genlayer.com/tx/0x608f1cf3e6b82d678c23c73964e7be4aa6f2297b58f7ac97e4232d0e96bcf1e5","status":"LEADER_TIMEOUT","verdict":"NONE_STORED","why":"the validators did not agree (LEADER_TIMEOUT); nothing was stored or sent"}
+second {"sent":true,"tx":"0x838d331e280c480b6edbc1fc89c06df3a4238e4947522810240b686b1e62dc59","explorer":"https://scan.bradbury.genlayer.com/tx/0x838d331e280c480b6edbc1fc89c06df3a4238e4947522810240b686b1e62dc59","status":"LEADER_TIMEOUT","verdict":"NONE_STORED","why":"the validators did not agree (LEADER_TIMEOUT); nothing was stored or sent"}
+  FAIL  exactly one claim is stored on the bounty, and it is PAID
+  FAIL  the transaction that paid reports PAID with the claim id its own round carried
+  FAIL  get_claim(that id) is the same record (claimant, PR, verdict, evidence digest)
+  PASS  the overlapping transaction reports that it stored no ruling and sent no reward, not the other one's PAID | the validators did not agree (LEADER_TIMEOUT); nothing was stored or sent
+  PASS  claim-result on that transaction, read later, still says NONE_STORED
+  FAIL  the old "newest claim on the bounty" read would have shown PAID for it: the steward's bug, reproduced
+
+2/6 checks passed

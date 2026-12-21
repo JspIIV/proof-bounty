@@ -319,6 +319,31 @@ if "--live" in sys.argv:
     f = lm.fetch(TRACK, 31)
     check_("#31 is closed without a merge or a credit", f and not f["merged"] and f["credits"] == [], f)
 
+print("\nread whole, or not judged")
+FILL = "\n".join("def filler%d (k : Nat) : Nat := k + %d" % (i, i) for i in range(1700)) + "\n"
+HEAD = GOOD_SRC.replace("end GT\n", "")
+for label, n, src, want in [
+        ("a sound source longer than the round reads whole: TOO_LONG, never PAID", 2001, HEAD + FILL + "end GT\n", "TOO_LONG"),
+        ("a sorry after the first 60,000 characters is found: WEAKENED, never PAID", 2002, HEAD + FILL + "theorem late : 1 = 2 := by sorry\nend GT\n", "WEAKENED"),
+        ("a definition changed after the first 60,000 characters cannot be hidden: TOO_LONG", 2003, "namespace GT\n" + FILL + GOOD_SRC.replace("namespace GT\n", ""), "TOO_LONG")]:
+    assert len(m.strip_lean(src)) > 60000
+    c2 = stub.fresh(m)
+    post(c2)
+    pr_pages(n, src=src)
+    asked = len(rt.prompts) if hasattr(rt, "prompts") else 0
+    r = claim(c2, "1", str(n))
+    check_(label, r["verdict"] == want and not r["ok"] and json.loads(c2.bounty("1"))["status"] == "OPEN" and int(c2.owed_to(AUTHOR)) == 0
+           and (len(rt.prompts) if hasattr(rt, "prompts") else 0) == asked, r)
+    if want == "TOO_LONG":
+        check_("  and it is not final: the same PR can be claimed again", claim(c2, "1", str(n)).get("verdict") == "TOO_LONG")
+bot_ = pr_pages(2004)
+rt.web.pages[API + "/issues/2004/comments?per_page=100"] = (200, [{"user": {"login": "x", "type": "User"}, "body": "hi"}] * 100)
+c2 = stub.fresh(m); post(c2)
+check_("a full page of comments with no credit on it is unreadable, not NOT_MERGED", claim(c2, "1", "2004")["verdict"] == "UNREADABLE" and len(c2.claim_ids) == 0)
+pr_pages(2005)
+rt.web.pages[API + "/pulls/2005/files?per_page=100"] = (200, rt.web.pages[API + "/pulls/2005/files?per_page=100"][1] + [{"filename": "a%d" % i} for i in range(98)])
+check_("a full page of files is unreadable: a second submission could be on the next page", claim(c2, "1", "2005")["verdict"] == "UNREADABLE" and len(c2.claim_ids) == 0)
+
 passed = sum(1 for _, ok in RESULTS if ok)
 print("\n%d/%d checks passed" % (passed, len(RESULTS)))
 sys.exit(0 if passed == len(RESULTS) else 1)

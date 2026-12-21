@@ -1,8 +1,8 @@
 {
   "network": "genlayer testnet bradbury phase 3",
-  "address": "0xB867355759801264E89D7a752Ed7C7B74662498c",
-  "tx": "0xa98d604cd3fa8ec599d2cd191ba8df5d3cd8c98044ec9013b6d52967995fbeae",
+  "address": "0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E",
+  "tx": "0xb3b1f178847e1ee35026585281709e413a20a8640688342c0a2e5088d65686f5",
   "deployer": "0x80519c53f10D731e4FF83A7d9ACd69cF98da6258",
-  "deployed_at": "2026-12-18T20:44:57.716Z",
-  "explorer": "https://scan.bradbury.genlayer.com/address/0xB867355759801264E89D7a752Ed7C7B74662498c"
+  "deployed_at": "2026-12-21T13:31:40.373Z",
+  "explorer": "https://scan.bradbury.genlayer.com/address/0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E"
 }

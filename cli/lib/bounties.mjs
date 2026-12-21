@@ -6,7 +6,7 @@ import { createClient, createAccount } from 'genlayer-js';
 import { testnetBradbury } from 'genlayer-js/chains';
 import { ownClaim } from './own.mjs';
 
-export const CONTRACT = process.env.PROOF_BOUNTY_ADDRESS || '0xB867355759801264E89D7a752Ed7C7B74662498c';
+export const CONTRACT = process.env.PROOF_BOUNTY_ADDRESS || '0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E';
 export const RPC = 'https://rpc.bradbury.genlayer.com';
 export const CHAIN = 'https://rpc.testnet-chain.genlayer.com';
 export const EXPLORER = 'https://scan.bradbury.genlayer.com';

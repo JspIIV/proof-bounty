@@ -1,0 +1,57 @@
+contract 0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E
+bounty 8: {"id":"8","funder":"0x80519c53f10d731e4ff83a7d9acd69cf98da6258","track":"verified-ethereum","title":"GT.stage_tile_corre
+  [first]  sent 0x930f3c7cb8b582e2da4935b41dd72111fcc87ee83cbef594a05bc901f6cb5b68
+  [first]  COMMITTING
+  [second] sent 0x3c57799e723d5be606521f7c34aa0072f248279f31a81992f19d538454172dd0
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [second] PENDING
+  [first]  COMMITTING
+  [second] PENDING
+  [first]  PROPOSING
+  [first]  PROPOSING
+  [second] PENDING
+  [second] PENDING
+  [first]  PROPOSING
+  [second] PENDING
+  [first]  PROPOSING
+  [second] PENDING
+  [first]  PROPOSING
+  [second] PENDING
+  [first]  PROPOSING
+  [first]  LEADER_TIMEOUT
+  [second] PENDING
+  [second] LEADER_TIMEOUT
+first  {"sent":true,"tx":"0x930f3c7cb8b582e2da4935b41dd72111fcc87ee83cbef594a05bc901f6cb5b68","explorer":"https://scan.bradbury.genlayer.com/tx/0x930f3c7cb8b582e2da4935b41dd72111fcc87ee83cbef594a05bc901f6cb5b68","status":"LEADER_TIMEOUT","verdict":"NONE_STORED","why":"the validators did not agree (LEADER_TIMEOUT); nothing was stored or sent"}
+second {"sent":true,"tx":"0x3c57799e723d5be606521f7c34aa0072f248279f31a81992f19d538454172dd0","explorer":"https://scan.bradbury.genlayer.com/tx/0x3c57799e723d5be606521f7c34aa0072f248279f31a81992f19d538454172dd0","status":"LEADER_TIMEOUT","verdict":"NONE_STORED","why":"the validators did not agree (LEADER_TIMEOUT); nothing was stored or sent"}
+  FAIL  exactly one claim is stored on the bounty, and it is PAID
+  FAIL  the transaction that paid reports PAID with the claim id its own round carried
+  FAIL  get_claim(that id) is the same record (claimant, PR, verdict, evidence digest)
+  PASS  the overlapping transaction reports that it stored no ruling and sent no reward, not the other one's PAID | the validators did not agree (LEADER_TIMEOUT); nothing was stored or sent
+  PASS  claim-result on that transaction, read later, still says NONE_STORED
+  FAIL  the old "newest claim on the bounty" read would have shown PAID for it: the steward's bug, reproduced
+
+2/6 checks passed

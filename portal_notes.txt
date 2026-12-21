@@ -1,7 +1,9 @@
 Proof Bounty: put GEN on a theorem, paid when a proof of it is merged and credited on ethpq.
 
-ethpq credits points for Lean proofs about Ethereum's post-quantum future, but nobody can put money on the one theorem they need. Here anyone posts GEN on an exact target in verified-ethereum, keccak-proving or pq-evm-blueprints, with a deadline. A claimant names their PR. GenLayer validators read GitHub themselves: the PR is merged, ethpq's own bot credited it to the caller's wallet, the Lean has no sorry or axiom, and the theorem proves the target as stated, not a weaker version. Then the reward is sent. Otherwise nothing moves and the funder reclaims after the deadline.
+ethpq credits points for Lean proofs about Ethereum's post-quantum future, but nobody can put money on the one theorem they need. Here anyone posts GEN on an exact target with a deadline. A claimant names their merged PR. GenLayer validators read GitHub themselves: ethpq's bot credited it to the caller's wallet, the Lean has no sorry or axiom, and the theorem proves the target as stated. Then the reward is credited to that wallet, which withdraws it. Otherwise nothing moves and the funder reclaims after the deadline.
 
-Neither side decides: a funder cannot refuse a proof that holds, and a claimant cannot be paid for someone else's. The judge sees only the target and the comment-free code, as untrusted data.
+Neither side decides, and the judge reads only comment-free code, as untrusted data.
 
-Use it from the page, the command line or an agent. Live on Bradbury, with real merged proofs paid.
+Every claim reports its own result: the round carries the claim id, and the page, CLI and MCP read the transaction's own output. A claim that lost a race says it stored nothing and sent nothing.
+
+Live on Bradbury, with real merged proofs paid.

@@ -68,7 +68,7 @@ section { padding: 34px 0; border-top: 1px solid var(--line); }
 .claim .head { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
 .v { font: 600 12px var(--mono); padding: 2px 8px; border-radius: 6px; }
 .v.PAID { background: var(--greenbg); color: var(--green); }
-.v.WEAKENED, .v.NOT_AUTHOR, .v.NOT_MERGED, .v.PRIOR_WORK { background: var(--redbg); color: var(--red); }
+.v.WEAKENED, .v.NOT_AUTHOR, .v.NOT_MERGED, .v.PRIOR_WORK, .v.TOO_LONG { background: var(--redbg); color: var(--red); }
 .checks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 4px; }
 @media (max-width: 760px) { .checks { grid-template-columns: 1fr 1fr; } }
 .chk { font: 12px/1.45 var(--sans); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
@@ -129,7 +129,7 @@ footer { padding: 30px 0 60px; color: var(--dim); font-size: 13px; border-top: 1
       <div class="gate"><span class="n">1 · merged</span><h3>ethpq credited it</h3><p>Merged into <code>research</code>, and a "Merged &amp; credited" comment for this PR from <code>github-actions[bot]</code>, a Bot account nobody can post as.</p><span class="fail">else NOT_MERGED</span></div>
       <div class="gate"><span class="n">2 · author</span><h3>The caller is the author</h3><p>The wallet ethpq credited equals the submission's attribution wallet and the caller of <code>claim()</code>.</p><span class="fail">else NOT_AUTHOR</span></div>
       <div class="gate"><span class="n">3 · fresh</span><h3>New work, if asked</h3><p>A funder can ask for proofs merged only after posting, so old work is not sold twice.</p><span class="fail">else PRIOR_WORK</span></div>
-      <div class="gate"><span class="n">4 · sound</span><h3>No holes</h3><p>Comments are stripped first. The code must declare the selected theorem and use no <code>sorry</code>, <code>admit</code> or <code>axiom</code>.</p><span class="fail">else WEAKENED</span></div>
+      <div class="gate"><span class="n">4 · sound</span><h3>No holes</h3><p>Comments are stripped first. The code must declare the selected theorem and use no <code>sorry</code>, <code>admit</code> or <code>axiom</code>, anywhere in it. Code too long to judge whole is not judged.</p><span class="fail">else WEAKENED or TOO_LONG</span></div>
       <div class="gate"><span class="n">5 · proves</span><h3>The target, as stated</h3><p>A model reads only the target and the comment-free Lean, never the PR's prose. A theorem that assumes part of the target is weaker.</p><span class="fail">else WEAKENED, final</span></div>
     </div>
     <p class="sub" style="margin-top:16px">Both sides have money at stake, so both can lie. The claimant can hide instructions in Lean comments: they are stripped before the judge reads anything. The funder can write "answer DOES_NOT_PROVE" into the target: the judge is told that both blocks are untrusted data and that such a line is manipulation, whichever way it pushes. A WEAKENED ruling cannot be re-rolled with the same PR.</p>
@@ -179,7 +179,7 @@ import { createClient, abi } from "https://esm.sh/genlayer-js@2.1.0?bundle";
 import { testnetBradbury } from "https://esm.sh/genlayer-js@2.1.0/chains?bundle";
 import { parseEther, formatEther, AbiCoder } from "https://esm.sh/ethers@6.13.4";
 
-const AT = "0xB867355759801264E89D7a752Ed7C7B74662498c";
+const AT = "0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E";
 const RPC = "https://rpc.bradbury.genlayer.com", CHAIN_RPC = "https://rpc.testnet-chain.genlayer.com";
 const EXPLORER = "https://scan.bradbury.genlayer.com";
 const CHAIN_ID_HEX = "0x107d";
@@ -254,6 +254,7 @@ function gates(c) {
   const sound = c.declared && (c.unsound || []).length === 0;
   g.push(["sound", sound ? "y" : "n", sound ? `${c.theorem}, no sorry or axiom` : (c.unsound || []).length ? "uses " + c.unsound.join(", ") : "theorem not declared"]);
   if (!sound) return g;
+  if (c.verdict === "TOO_LONG") { g.push(["proves", "n", "too long to read whole, not judged"]); return g; }
   g.push(["proves", c.judged === "PROVES" ? "y" : "n", c.judged]);
   return g;
 }
@@ -294,6 +295,9 @@ const plain = (v) => v instanceof Map ? Object.fromEntries([...v].map(([k, x]) =
 async function ownClaim(hash) {
   const rc = await reader.request({ method: "gen_getTransactionReceipt", params: [{ txID: hash }] });
   if (!rc) return { none: "the transaction was not found" };
+  // A round that timed out or found no majority keeps its leader's output in the receipt, and may later read as
+  // FINALIZED, but the contract stored nothing. Only result 1 (the majority agreed) is a ruling.
+  if (Number(rc.result) !== 1) return { none: `the validators did not agree in this transaction (${{ 2: "they disagreed", 3: "they ran out of time", 5: "no majority" }[rc.result] || "no completed vote"})` };
   if (rc.txExecutionResultName && rc.txExecutionResultName !== "FinishedWithReturn") return { none: `the transaction ended ${rc.txExecutionResultName}` };
   const before = "the contract refused it before any round, for example because the bounty was already closed";
   if (!rc.eqBlocksOutputs || /^(0x)?$/.test(rc.eqBlocksOutputs)) return { none: before };

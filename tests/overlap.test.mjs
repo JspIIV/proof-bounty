@@ -78,5 +78,30 @@ test('the page uses the same own-transaction rule and no newest-claim lookup for
   const page = fs.readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8');
   assert.match(page, /eqBlocksOutputs/);
   assert.match(page, /another transaction's ruling/);
+  assert.match(page, /Number\(rc\.result\) !== 1/);
   assert.doesNotMatch(page, /latest_claim|newest_claim/);
+});
+
+// Real receipts from bounty 8 on 0x27b5415D...: "timed_out" was a claim whose validators ran out of time after its
+// leader had already written 8/9 PAID into the receipt; the contract stored nothing. "paid_later" then paid as 8/9
+// with the very same record. Matching the record alone would show the reward for both transactions.
+test('a round that timed out is never shown the claim a later transaction stored under the same id', async () => {
+  const now = async (id) => fx.get_claim[id] ?? { exists: false };
+  assert.equal(fx.timed_out.eqBlocksOutputs !== '', true);
+  const late = await ownClaim({ ...fx.timed_out, result: 1 }, now);
+  assert.equal(late.ruling?.verdict, 'PAID'); // what the record alone would have said
+  const out = await ownClaim(fx.timed_out, now);
+  assert.equal(out.ruling, undefined);
+  assert.match(out.none, /did not agree/);
+  assert.equal((await ownClaim(fx.paid_later, now)).ruling?.claim, '8/9');
+});
+
+test('a timed out round that later reads as Finalized still stored nothing', async () => {
+  assert.equal(fx.timed_out_then_finalized.statusName, 'Finalized');
+  assert.match((await ownClaim(fx.timed_out_then_finalized, async (id) => fx.get_claim[id])).none, /did not agree/);
+});
+
+test('a receipt without a vote result is not taken as a ruling', async () => {
+  const { result, ...bare } = fx.second;
+  assert.equal((await ownClaim(bare, contract)).ruling, undefined);
 });

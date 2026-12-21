@@ -1,0 +1,30 @@
+contract 0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E
+bounty 8: {"id":"8","funder":"0x80519c53f10d731e4ff83a7d9acd69cf98da6258","track":"verified-ethereum","title":"GT.stage_tile_corre
+  [first]  sent 0x0942dbd8287bf85a529ae881e846e7fbf13cfe7e276b7eba372f5f33ade25e9b
+  [first]  PROPOSING
+  [second] sent 0x0552d1db6d439e1e614c0014cba88b6ac4a7cd0e3fd34c36eb5c90dbaa40e2f7
+  [first]  LEADER_TIMEOUT
+  [second] PROPOSING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] COMMITTING
+  [second] VALIDATORS_TIMEOUT
+first  {"sent":true,"tx":"0x0942dbd8287bf85a529ae881e846e7fbf13cfe7e276b7eba372f5f33ade25e9b","explorer":"https://scan.bradbury.genlayer.com/tx/0x0942dbd8287bf85a529ae881e846e7fbf13cfe7e276b7eba372f5f33ade25e9b","status":"LEADER_TIMEOUT","verdict":"NONE_STORED","why":"the validators did not agree (LEADER_TIMEOUT); nothing was stored or sent"}
+second {"sent":true,"tx":"0x0552d1db6d439e1e614c0014cba88b6ac4a7cd0e3fd34c36eb5c90dbaa40e2f7","explorer":"https://scan.bradbury.genlayer.com/tx/0x0552d1db6d439e1e614c0014cba88b6ac4a7cd0e3fd34c36eb5c90dbaa40e2f7","status":"VALIDATORS_TIMEOUT","verdict":"NONE_STORED","why":"the validators did not agree (VALIDATORS_TIMEOUT); nothing was stored or sent"}
+  FAIL  exactly one claim is stored on the bounty, and it is PAID
+  FAIL  the transaction that paid reports PAID with the claim id its own round carried
+  FAIL  get_claim(that id) is the same record (claimant, PR, verdict, evidence digest)
+  PASS  the overlapping transaction reports that it stored no ruling and sent no reward, not the other one's PAID | the validators did not agree (LEADER_TIMEOUT); nothing was stored or sent
+  PASS  claim-result on that transaction, read later, still says NONE_STORED
+  FAIL  the old "newest claim on the bounty" read would have shown PAID for it: the steward's bug, reproduced
+
+2/6 checks passed

@@ -20,8 +20,12 @@ claim(bounty_id, pr) is called by the claimant. Every validator reads GitHub its
   proves    a model, reading only the target and the comment-free Lean source, rules whether the theorem proves the
             target as stated, or only a weakened or vacuous version of it
 
-PAID sends the reward to the credited wallet. NOT_MERGED, NOT_AUTHOR and PRIOR_WORK change nothing and can be asked
-again once fixed. WEAKENED is final for that PR on that bounty: a claimant cannot re-roll the model. After the
+A proof is only ever paid after being read whole. The sorry/admit/axiom scan runs over the entire source, and a
+comment-free source longer than MAX_SOURCE is TOO_LONG: the model is not asked about a prefix, nothing is paid and
+nothing is final. A PR with more files or comments than one GitHub page is unreadable here, not judged on part of it.
+
+PAID credits the reward to the credited wallet, which withdraws it. NOT_MERGED, NOT_AUTHOR, PRIOR_WORK and TOO_LONG
+change nothing and can be asked again. WEAKENED is final for that PR on that bounty: a claimant cannot re-roll the model. After the
 deadline, a bounty nobody earned goes back to the funder with reclaim().
 
 Hostile content is expected from both sides. The judge never sees the PR's title, claim or description, only Lean
@@ -44,13 +48,15 @@ HEADERS = {"User-Agent": "proof-bounty/1.0", "Accept": "application/vnd.github+j
 
 MAX_TITLE = 160
 MAX_TARGET = 4000
-MAX_SOURCE = 60000
+MAX_SOURCE = 60000   # comment-free characters the model is shown; a longer source is never judged on a prefix
+PAGE = 100           # GitHub's largest page; a full page may be hiding a second one
 MAX_DAYS = 366
 
 PAID, NOT_MERGED, NOT_AUTHOR, PRIOR_WORK, WEAKENED = "PAID", "NOT_MERGED", "NOT_AUTHOR", "PRIOR_WORK", "WEAKENED"
+TOO_LONG = "TOO_LONG"
 UNREADABLE = "UNREADABLE"
 FINAL = (PAID, WEAKENED)
-RULED = (PAID, NOT_MERGED, NOT_AUTHOR, PRIOR_WORK, WEAKENED)
+RULED = (PAID, NOT_MERGED, NOT_AUTHOR, PRIOR_WORK, WEAKENED, TOO_LONG)
 PROVES, DOES_NOT_PROVE = "PROVES", "DOES_NOT_PROVE"
 
 ADDR = re.compile(r"^0x[0-9a-f]{40}$")
@@ -63,6 +69,7 @@ WHY = {
     NOT_MERGED: "ethpq has not merged and credited this PR into research: there is no Merged & credited comment from its bot for it.",
     NOT_AUTHOR: "The wallet ethpq credited for this PR is not the caller, or not the wallet in the submission's attribution.",
     PRIOR_WORK: "The PR was merged before this bounty's not_before time, and the funder asked for new work.",
+    TOO_LONG: "The theorem's source, comments removed, is longer than the round can read whole, so it was not judged. Nothing is final: claim with a shorter artifact.",
     WEAKENED: "The selected theorem does not prove the target as stated: it proves a weaker, conditional or vacuous version, or relies on sorry, admit or axiom.",
 }
 
@@ -231,11 +238,13 @@ def fetch(track: str, pr: int):
             m = CREDIT.search(body)
             if m:
                 credits.append([int(m.group(1)), m.group(2).lower()])
+    if not credits and len(comments) >= PAGE:
+        return None     # the credit may be on a later page: never "not credited" from part of the comments
     facts["credits"] = credits
     if not (facts["merged"] and credits):
         return facts
     status, files = _get(base + "/pulls/" + str(pr) + "/files?per_page=100")
-    if status != 200 or not isinstance(files, list):
+    if status != 200 or not isinstance(files, list) or len(files) >= PAGE:
         return None
     names = sorted(str(f.get("filename") or "") for f in files if isinstance(f, dict))
     facts["files"] = names
@@ -254,9 +263,9 @@ def fetch(track: str, pr: int):
     if status != 200 or not isinstance(art, dict):
         return None
     src = str(art.get("source") or "")
-    code = strip_lean(src)[:MAX_SOURCE]
+    code = strip_lean(src)     # never cut: the scan below covers every line
     theorem = str(art.get("theorem") or "")
-    facts.update({"theorem": theorem, "source_sha256": _sha(src), "source_chars": len(src), "code": code,
+    facts.update({"theorem": theorem, "source_sha256": _sha(src), "source_chars": len(src), "code_chars": len(code), "code": code,
                   "code_sha256": _sha(code), "unsound": sorted(set(UNSOUND.findall(code))), "declared": declares(code, theorem)})
     return facts
 
@@ -287,11 +296,13 @@ def judge(bounty: dict, pr: int, caller: str, facts, judged: str) -> dict:
         return dict(rec, verdict=PRIOR_WORK, why=WHY[PRIOR_WORK], judged="")
     if "code_sha256" not in facts:
         return dict(rec, verdict=WEAKENED, why="The merged PR carries no single formal artifact with a selected theorem.", judged="")
-    rec.update({k: facts[k] for k in ("theorem", "source_sha256", "source_chars", "code_sha256", "unsound", "declared")})
+    rec.update({k: facts[k] for k in ("theorem", "source_sha256", "source_chars", "code_chars", "code_sha256", "unsound", "declared")})
     if rec["unsound"]:
         return dict(rec, verdict=WEAKENED, why="The theorem's source, comments removed, uses " + ", ".join(rec["unsound"]) + ".", judged="")
     if not rec["declared"]:
         return dict(rec, verdict=WEAKENED, why="The source does not declare the selected theorem " + rec["theorem"] + ".", judged="")
+    if rec["code_chars"] > MAX_SOURCE:
+        return dict(rec, verdict=TOO_LONG, why=WHY[TOO_LONG], judged="")
     if judged not in (PROVES, DOES_NOT_PROVE):
         return dict(rec, verdict=UNREADABLE)
     return dict(rec, verdict=PAID if judged == PROVES else WEAKENED, why=WHY[PAID] if judged == PROVES else WHY[WEAKENED], judged=judged)
@@ -326,7 +337,7 @@ def check(bounty: dict, pr: int, caller: str) -> dict:
 
 
 FACTS = ("files", "submission", "submission_sha256", "attribution", "artifact",
-         "theorem", "source_sha256", "source_chars", "code_sha256", "unsound", "declared")
+         "theorem", "source_sha256", "source_chars", "code_chars", "code_sha256", "unsound", "declared")
 
 
 def bound(bounty: dict, pr: int, caller: str, rec) -> bool:
@@ -581,7 +592,8 @@ class ProofBounty(gl.contract.Contract):
             "merged_when": "merged into research and credited in a comment by " + BOT + " (a Bot account)",
             "author_when": "the credited wallet equals the submission's attribution wallet and the caller of claim()",
             "sound_when": "the comment-free source uses no sorry, admit or axiom and declares the selected theorem",
-            "judge_sees": "the target and the comment-free Lean source only, never the PR's prose",
+            "judge_sees": "the target and the whole comment-free Lean source, never a cut one and never the PR's prose",
+            "max_source_chars": MAX_SOURCE,
             "settlement": "a PAID reward or a reclaimed bounty is credited; each party withdraws its own credit",
             "verdicts": list(RULED), "final_per_pr": list(FINAL), "no_ruling": [UNREADABLE],
         })

@@ -1,25 +1,25 @@
 {
-  "contract": "0xB19CE4D6ddc10741C81B3f5C04e27f326774E178",
-  "bounty": "8",
-  "post": null,
+  "contract": "0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E",
+  "bounty": "9",
+  "post": "0x62e8dfb3b3a544d1797cba80824d9349e52cbf0578d1902b6250a5f53a9279b4",
   "first": {
     "sent": true,
-    "tx": "0x1b3b8d4ffb2ab21bce68ecc8259bb4f1cf4e3e6c05076a3b496e4646e3c17538",
-    "explorer": "https://scan.bradbury.genlayer.com/tx/0x1b3b8d4ffb2ab21bce68ecc8259bb4f1cf4e3e6c05076a3b496e4646e3c17538",
-    "status": "ACCEPTED",
-    "verdict": "NONE_STORED",
-    "why": "this transaction stored no ruling and sent no reward: the round ruled nothing (UNREADABLE)"
-  },
-  "second": {
-    "sent": true,
-    "tx": "0x3286716ba57f019d98db7777fd349fa56a9755dceaae12d5cbf83309e48e8bfd",
-    "explorer": "https://scan.bradbury.genlayer.com/tx/0x3286716ba57f019d98db7777fd349fa56a9755dceaae12d5cbf83309e48e8bfd",
+    "tx": "0x0ab43d669f0ab622463a3cb62e971980833a15829e8bb14c281e60d54823fea2",
+    "explorer": "https://scan.bradbury.genlayer.com/tx/0x0ab43d669f0ab622463a3cb62e971980833a15829e8bb14c281e60d54823fea2",
     "status": "ACCEPTED",
     "verdict": "PAID",
     "why": "Merged and credited by ethpq to the caller's wallet, the selected theorem is free of sorry, admit and axiom, and the round ruled that it proves the target as stated.",
-    "claim": "8/7",
-    "evidence": "f86192fec4a48c345a3af4b0c8412427655fdaf45175387d2b56428b527d33f5",
+    "claim": "9/10",
+    "evidence": "ea3f3b776f97e65825eaa2478892d5f327e9cc696d589d7fd85e50ac77640503",
     "reward_wei": "50000000000000000"
+  },
+  "second": {
+    "sent": true,
+    "tx": "0x5441167b94f6d6b626715c685bb17ee5ebb09fa93cd0dbed1956b3f40aedc843",
+    "explorer": "https://scan.bradbury.genlayer.com/tx/0x5441167b94f6d6b626715c685bb17ee5ebb09fa93cd0dbed1956b3f40aedc843",
+    "status": "ACCEPTED",
+    "verdict": "NONE_STORED",
+    "why": "this transaction stored no ruling and sent no reward: the contract refused the claim before any round (for example, the bounty was already closed)"
   },
   "stored": [
     {
@@ -27,8 +27,9 @@
       "attribution": "0xc5dcc18f5b320cbc9873c01ba3df2876690d002c",
       "author": "JspIIV",
       "base": "research",
-      "bounty": "8",
+      "bounty": "9",
       "claimant": "0xc5dcc18f5b320cbc9873c01ba3df2876690d002c",
+      "code_chars": 3271,
       "code_sha256": "58e781d0c000598dac56c639afe325ef32ce08fb06743a6982439d425a73af3a",
       "credited": "0xc5dcc18f5b320cbc9873c01ba3df2876690d002c",
       "credits": [
@@ -38,7 +39,7 @@
         ]
       ],
       "declared": true,
-      "evidence": "f86192fec4a48c345a3af4b0c8412427655fdaf45175387d2b56428b527d33f5",
+      "evidence": "ea3f3b776f97e65825eaa2478892d5f327e9cc696d589d7fd85e50ac77640503",
       "files": [
         "research/artifacts/leanvm-ntt-gathered-stage-tile.json",
         "research/submissions/leanvm-ntt-gathered-stage-tile.json"
@@ -59,8 +60,8 @@
       "url": "https://github.com/MuncleUscles/verified-ethereum/pull/1125",
       "verdict": "PAID",
       "why": "Merged and credited by ethpq to the caller's wallet, the selected theorem is free of sorry, admit and axiom, and the round ruled that it proves the target as stated.",
-      "claim": "8/7",
-      "ruled_at": 1797434761,
+      "claim": "9/10",
+      "ruled_at": 1797871089,
       "amount": "50000000000000000"
     }
   ],
@@ -73,7 +74,7 @@
     {
       "label": "the transaction that paid reports PAID with the claim id its own round carried",
       "ok": true,
-      "detail": "8/7 (claim ids count across the contract; this is the id the stored record carries)"
+      "detail": "9/10"
     },
     {
       "label": "get_claim(that id) is the same record (claimant, PR, verdict, evidence digest)",
@@ -83,7 +84,7 @@
     {
       "label": "the overlapping transaction reports that it stored no ruling and sent no reward, not the other one's PAID",
       "ok": true,
-      "detail": "this transaction stored no ruling and sent no reward: the round ruled nothing (UNREADABLE)"
+      "detail": "this transaction stored no ruling and sent no reward: the contract refused the claim before any round (for example, the bounty was already closed)"
     },
     {
       "label": "claim-result on that transaction, read later, still says NONE_STORED",
@@ -97,15 +98,12 @@
     }
   ],
   "transcript": [
-    "contract 0xB19CE4D6ddc10741C81B3f5C04e27f326774E178",
-    "bounty 8: {\"id\":\"8\",\"funder\":\"0xbdb591cddd787956a4fb17a8f4c325366525efd2\",\"track\":\"verified-ethereum\",\"title\":\"GT.stage_tile_corre",
-    "  [first]  sent 0x1b3b8d4ffb2ab21bce68ecc8259bb4f1cf4e3e6c05076a3b496e4646e3c17538",
+    "contract 0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E",
+    "post 0x62e8dfb3b3a544d1797cba80824d9349e52cbf0578d1902b6250a5f53a9279b4",
+    "bounty 9: {\"id\":\"9\",\"funder\":\"0x80519c53f10d731e4ff83a7d9acd69cf98da6258\",\"track\":\"verified-ethereum\",\"title\":\"GT.stage_tile_corre",
+    "  [first]  sent 0x0ab43d669f0ab622463a3cb62e971980833a15829e8bb14c281e60d54823fea2",
     "  [first]  PROPOSING",
-    "  [second] sent 0x3286716ba57f019d98db7777fd349fa56a9755dceaae12d5cbf83309e48e8bfd",
-    "  [first]  PROPOSING",
-    "  [second] PENDING",
-    "  [first]  PROPOSING",
-    "  [second] PENDING",
+    "  [second] sent 0x5441167b94f6d6b626715c685bb17ee5ebb09fa93cd0dbed1956b3f40aedc843",
     "  [first]  PROPOSING",
     "  [second] PENDING",
     "  [first]  PROPOSING",
@@ -113,38 +111,65 @@
     "  [first]  PROPOSING",
     "  [second] PENDING",
     "  [first]  PROPOSING",
-    "  [second] PROPOSING",
-    "  [first]  PROPOSING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
+    "  [second] PENDING",
+    "  [first]  COMMITTING",
     "  [second] PROPOSING",
     "  [first]  ACCEPTED",
-    "  [second] COMMITTING",
-    "  [second] COMMITTING",
-    "  [second] COMMITTING",
-    "  [second] REVEALING",
+    "  [second] LEADER_REVEALING",
     "  [second] ACCEPTED",
-    "first  {\"sent\":true,\"tx\":\"0x1b3b8d4ffb2ab21bce68ecc8259bb4f1cf4e3e6c05076a3b496e4646e3c17538\",\"explorer\":\"https://scan.bradbury.genlayer.com/tx/0x1b3b8d4ffb2ab21bce68ecc8259bb4f1cf4e3e6c05076a3b496e4646e3c17538\",\"status\":\"ACCEPTED\",\"verdict\":\"NONE_STORED\",\"why\":\"this transaction stored no ruling and sent no reward: the round ruled nothing (UNREADABLE)\"}",
-    "second {\"sent\":true,\"tx\":\"0x3286716ba57f019d98db7777fd349fa56a9755dceaae12d5cbf83309e48e8bfd\",\"explorer\":\"https://scan.bradbury.genlayer.com/tx/0x3286716ba57f019d98db7777fd349fa56a9755dceaae12d5cbf83309e48e8bfd\",\"status\":\"ACCEPTED\",\"verdict\":\"PAID\",\"why\":\"Merged and credited by ethpq to the caller's wallet, the selected theorem is free of sorry, admit and axiom, and the round ruled that it proves the target as stated.\",\"claim\":\"8/7\",\"evidence\":\"f86192fec4a48c345a3af4b0c8412427655fdaf45175387d2b56428b527d33f5\",\"reward_wei\":\"50000000000000000\"}",
+    "first  {\"sent\":true,\"tx\":\"0x0ab43d669f0ab622463a3cb62e971980833a15829e8bb14c281e60d54823fea2\",\"explorer\":\"https://scan.bradbury.genlayer.com/tx/0x0ab43d669f0ab622463a3cb62e971980833a15829e8bb14c281e60d54823fea2\",\"status\":\"ACCEPTED\",\"verdict\":\"PAID\",\"why\":\"Merged and credited by ethpq to the caller's wallet, the selected theorem is free of sorry, admit and axiom, and the round ruled that it proves the target as stated.\",\"claim\":\"9/10\",\"evidence\":\"ea3f3b776f97e65825eaa2478892d5f327e9cc696d589d7fd85e50ac77640503\",\"reward_wei\":\"50000000000000000\"}",
+    "second {\"sent\":true,\"tx\":\"0x5441167b94f6d6b626715c685bb17ee5ebb09fa93cd0dbed1956b3f40aedc843\",\"explorer\":\"https://scan.bradbury.genlayer.com/tx/0x5441167b94f6d6b626715c685bb17ee5ebb09fa93cd0dbed1956b3f40aedc843\",\"status\":\"ACCEPTED\",\"verdict\":\"NONE_STORED\",\"why\":\"this transaction stored no ruling and sent no reward: the contract refused the claim before any round (for example, the bounty was already closed)\"}",
     "  PASS  exactly one claim is stored on the bounty, and it is PAID",
-    "  PASS  the transaction that paid reports PAID with the claim id its own round carried | 8/7",
+    "  PASS  the transaction that paid reports PAID with the claim id its own round carried | 9/10",
     "  PASS  get_claim(that id) is the same record (claimant, PR, verdict, evidence digest)",
-    "  PASS  the overlapping transaction reports that it stored no ruling and sent no reward, not the other one's PAID | this transaction stored no ruling and sent no reward: the round ruled nothing (UNREADABLE)",
+    "  PASS  the overlapping transaction reports that it stored no ruling and sent no reward, not the other one's PAID | this transaction stored no ruling and sent no reward: the contract refused the claim before any round (for example, the bounty was already closed)",
     "  PASS  claim-result on that transaction, read later, still says NONE_STORED",
     "  PASS  the old \"newest claim on the bounty\" read would have shown PAID for it: the steward's bug, reproduced"
   ],
   "late": {
-    "tx": "0x82a7c1eea2ebc9310ac3252cb237f7c3ee686b9804c32f19e8638c162dfad50a",
+    "tx": "0x921166a9e30adcb07d409fd21da66d09236ee0a7053daaed41e95949b6f6abb3",
     "status": "ACCEPTED",
     "result": {
       "sent": true,
-      "tx": "0x82a7c1eea2ebc9310ac3252cb237f7c3ee686b9804c32f19e8638c162dfad50a",
-      "explorer": "https://scan.bradbury.genlayer.com/tx/0x82a7c1eea2ebc9310ac3252cb237f7c3ee686b9804c32f19e8638c162dfad50a",
+      "tx": "0x921166a9e30adcb07d409fd21da66d09236ee0a7053daaed41e95949b6f6abb3",
+      "explorer": "https://scan.bradbury.genlayer.com/tx/0x921166a9e30adcb07d409fd21da66d09236ee0a7053daaed41e95949b6f6abb3",
       "status": "ACCEPTED",
       "verdict": "NONE_STORED",
       "why": "this transaction stored no ruling and sent no reward: the contract refused the claim before any round (for example, the bounty was already closed)"
     },
     "checks": [
       {
-        "label": "bounty 8 was already PAID when this claim landed",
+        "label": "bounty 9 was already PAID when this claim landed",
         "ok": true
       },
       {
@@ -157,6 +182,5 @@
         "ok": true
       }
     ]
-  },
-  "note": "The claim-id check first expected a per-bounty count (8/1); claim ids count across the contract. Re-evaluated from the same saved data, no new transaction."
+  }
 }

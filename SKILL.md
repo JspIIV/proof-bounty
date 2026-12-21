@@ -23,7 +23,7 @@ first, so a claim that cannot pass costs nothing.
 
 | Contract | Address | Source |
 |---|---|---|
-| Proof Bounty | `0xB867355759801264E89D7a752Ed7C7B74662498c` | `contracts/proof-bounty.py` |
+| Proof Bounty | `0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E` | `contracts/proof-bounty.py` |
 
 RPC `https://rpc.bradbury.genlayer.com` for reads (genlayer-js 2.1.0); sends go to `https://rpc.testnet-chain.genlayer.com`.
 Explorer `https://scan.bradbury.genlayer.com`. A round is ACCEPTED in one to three minutes and FINALIZED about half an hour later.
@@ -64,6 +64,7 @@ record carry the verdict:
 | `NOT_AUTHOR` | ethpq credited another wallet | from the credited wallet |
 | `PRIOR_WORK` | merged before `not_before` | with a newer PR |
 | `WEAKENED` | sorry/admit/axiom, theorem missing, or weaker than the target | not with this PR |
+| `TOO_LONG` | the Lean without comments is over 60,000 characters and was not judged | with a shorter artifact |
 | `UNREADABLE` | GitHub or the model could not be read; nothing stored | yes |
 
 **Withdraw what is credited to you.** A reward, a reclaimed bounty or a refused value is credited, not sent:

@@ -1,6 +1,6 @@
 // Prove the steward's case on Bradbury: two claims overlap on one bounty, one pays first, and the other transaction
 // must be reported as storing no ruling, never as the first one's PAID.
-//   PCHG=... node scripts/prove_race.mjs
+//   PCHG=<agent keystore password> PADV=<funder password> node scripts/prove_race.mjs [open bounty id]
 // Both claims go through the real CLI path (claimBounty), signed by the wallet ethpq credited for #1125.
 import { parseEther } from 'ethers';
 import fs from 'fs'; import os from 'os'; import path from 'path'; import url from 'url';
@@ -20,7 +20,7 @@ const lines = [], checks = [];
 const say = (l) => { console.log(l); lines.push(l); };
 const check = (label, ok, detail = '') => { checks.push({ label, ok: !!ok, detail }); say(`  ${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? ' | ' + detail : ''}`); };
 
-const funder = await signer('pchg');
+const funder = await signer('padv', 'PADV');
 const fc = client(funder.privateKey);
 const TILE = "Prove this Lean statement, over the repository's own definitions in namespace GT:\n\n" + fs.readFileSync(path.join(ROOT, 'results', 'target_1125.lean'), 'utf8').trim();
 say(`contract ${AT}`);

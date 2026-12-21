@@ -83,4 +83,4 @@ if (!cmd || cmd === 'help' || flag('--help') || !COMMANDS[cmd]) {
   console.log(HELP);
   process.exit(cmd && cmd !== 'help' ? 1 : 0);
 }
-COMMANDS[cmd]().catch((e) => { console.error(`ethpq-check ${cmd}: ${e.message || e}`); process.exit(1); });
+COMMANDS[cmd]().catch((e) => { console.error(`ethpq-check ${cmd}: ${e.message || e}`); process.exitCode = 1; });

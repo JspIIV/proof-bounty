@@ -1,0 +1,11 @@
+contract 0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E
+bounty 8: {"id":"8","funder":"0x80519c53f10d731e4ff83a7d9acd69cf98da6258","track":"verified-ethereum","title":"GT.stage_tile_corre
+file:///D:/projects/GenLayer/proof-bounty/cli/lib/bounties.mjs:118
+  if (bounty.status !== 'OPEN') throw new Error(`bounty ${id} is ${bounty.status}`);
+                                      ^
+
+Error: bounty 8 is PAID
+    at claimBounty (file:///D:/projects/GenLayer/proof-bounty/cli/lib/bounties.mjs:118:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.18.0

@@ -12,7 +12,7 @@ const read = async (fn, args) => JSON.parse(await reader.readContract({ address:
 const agent = await signer('portal_agent'); const c = client(agent.privateKey);
 const b = await read('bounty', [id]);
 const hash = await c.writeContract({ address: AT, functionName: 'claim', args: [id, '1125'], value: 0n, fees: await fees(c) });
-let t; for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 8000)); t = await reader.getTransaction({ hash }); if (['ACCEPTED', 'FINALIZED', 'UNDETERMINED', 'CANCELED'].includes(t.statusName)) break; }
+let t; for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 8000)); t = await reader.getTransaction({ hash }); if (['ACCEPTED', 'FINALIZED', 'UNDETERMINED', 'CANCELED', 'LEADER_TIMEOUT', 'VALIDATORS_TIMEOUT'].includes(t.statusName)) break; }
 const own = await claimResult(hash, t.statusName);
 const stored = await read('claims_of', [id]);
 const checks = [

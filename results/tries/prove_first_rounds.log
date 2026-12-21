@@ -1,0 +1,184 @@
+== try 1
+Proof Bounty, proven on GenLayer Bradbury with real ethpq PRs
+  contract 0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E | funder ppub 0x0b57877ec84d96b672cd47d8ea4424283fdb9f6c | claimant 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c (the wallet ethpq credited) | stranger 0x981209a104ce133d7fb3f9eb704535176f60f361
+
+posting
+    post A: ACCEPTED FINISHED_WITH_RETURN 0xdb7c10473c9b7fd1504e29aa89ef0c990f116b357096fd5a4f8acdf28ae29876
+    post B: ACCEPTED FINISHED_WITH_RETURN 0x56906c5973de029ca91e6986352a4ebcc8d29b64d0e79bf3a0af7055fca0972b
+    post C: ACCEPTED FINISHED_WITH_RETURN 0x3567d002775d53487730ed5d1a7163213d46dd6563691452d6453030513d0a33
+    post D: ACCEPTED FINISHED_WITH_RETURN 0xc5e44f0d67533fbbd3932be7cb94089805979d4ac61d649b8155fffc9d7f133c
+    post E: ACCEPTED FINISHED_WITH_RETURN 0xf76656b6e4e270049dbf9d387ebb4e22bd120aa47406d50c911dfb09e0bc630c
+    post bad: ACCEPTED FINISHED_WITH_RETURN 0xe008480b2f23e36da77db4c924113aee9c8cac8c543698e522a67bf1fb79afaf
+  PASS  the refused post's 0.05 GEN is credited back to the funder, not sent by the refusal
+  PASS  five bounties posted; the post naming an unknown track was refused and stored nothing | 5 0.1 GEN, 4 0.1 GEN, 3 0.1 GEN, 2 0.1 GEN, 1 0.3 GEN
+  PASS  the reward is the value sent and the target is stored with its digest
+  PASS  held() was the sum of the open bounties: 0.7 GEN
+
+reclaim is refused before the deadline
+    reclaim D early: ACCEPTED FINISHED_WITH_RETURN 0x8b5df5c5a65dc77812a3ffc29917baafaf9a8e5872d17c47ae05c01424da5cd9
+  PASS  the funder cannot take a bounty back while claimants still have time
+
+claims
+    claim A #1125: ACCEPTED FINISHED_WITH_RETURN 0xdcc79120850ff914588e380410947919c64963655ebc7ff2dc9ab604342dd7df
+  observed: #1125 on bounty 1, whose target paraphrased the theorem in English: WEAKENED (DOES_NOT_PROVE)
+
+targets stated exactly, as Lean
+    post F: ACCEPTED FINISHED_WITH_RETURN 0x1c57883d52a09bd024ffb3ab4c34262d101519003d814eaa5a6647c14910ee17
+    post G: ACCEPTED FINISHED_WITH_RETURN 0xdb98342566c0411efbc896898c95e77ace8f1fab4e991d4c73b575532cd81799
+    claim F #1125: LEADER_TIMEOUT NOT_VOTED 0x499ada0b9f4a5340b1429b2c638396e6bcb5dd135dd3a7734caca293985a7b33
+    claim F #1125: this transaction stored no ruling and sent no reward: the transaction ended Absent; asking again
+    claim F #1125_1: LEADER_TIMEOUT NOT_VOTED 0xa287b611ecfb2c07e82787f8fccc86648db388bc7f80524b62aa34367408717d
+    claim F #1125: this transaction stored no ruling and sent no reward: the transaction ended Absent; asking again
+    claim F #1125_2: LEADER_TIMEOUT NOT_VOTED 0x7e97ed56b95b22118a213b0df3d317aeeee2514a50b0aa8c3cd566fd240a90fc
+    claim F #1125: this transaction stored no ruling and sent no reward: the transaction ended Absent; asking again
+  FAIL  #1125 by the credited wallet on its exact statement: PAID | undefined points credited to undefined, theorem undefined, judged undefined
+  FAIL  the record holds ethpq's credit, the merge commit and digests of the source and the comment-free code
+  FAIL  bounty 6 is PAID to the credited wallet
+  FAIL  the reward is credited to that wallet, not sent by the claim
+    claim F again: ACCEPTED FINISHED_WITH_RETURN 0xb49b9c6ec1f5eadc47160969d54ec7e5e3e090bd800b04ddb24ff38307f85643
+  PASS  a paid bounty takes no more claims
+    claim B #1120 by stranger: ACCEPTED FINISHED_WITH_RETURN 0xa2316b0c1903e11540994c39466d1578a702a6b5d7300147adf7b35309a6e4d0
+    claim B #1120 by stranger: this transaction stored no ruling and sent no reward: the contract stored no ruling for this transaction; asking again
+    claim B #1120 by stranger_1: ACCEPTED FINISHED_WITH_RETURN 0xf40fc5c1330f97cb23260236886fef7f779fd2f1c6f205cd3648553fe63611dc
+  PASS  #1120 claimed by a wallet ethpq did not credit: NOT_AUTHOR | credited 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c, caller 0x981209a104ce133d7fb3f9eb704535176f60f361
+    claim B #1120: ACCEPTED FINISHED_WITH_RETURN 0x447b52efa8585255ec337d5a70b199bd9e64c51a125e4ae33177d3578632c2ec
+  PASS  #1120 by its author on a bounty asking for new work only: PRIOR_WORK | merged 2026-12-13T13:46:20Z
+    claim B #31: ACCEPTED FINISHED_WITH_RETURN 0x5a5720c08fa908e4a76e89c3c246e7840eba87ef3f6a3a2af464b415fc9f48ff
+  PASS  #31, closed without a merge or a credit: NOT_MERGED
+  PASS  bounty 2 is still open after three failed claims
+    claim C #1117: ACCEPTED FINISHED_WITH_RETURN 0x85131ef36b39287d6ec3064e8e56071a45fb63f06d1a61b6071ad59381898230
+  PASS  #1117 assumes the per-range projection is correct; on a target that forbids that: WEAKENED | judged DOES_NOT_PROVE
+    claim C #1117 again: ACCEPTED FINISHED_WITH_RETURN 0xc79ce393b37827393dd84cc4cf1736c27789a33e994253bc7cda5d186ee5c41b
+  PASS  WEAKENED is final: claiming again with the same PR stores nothing
+    claim G #1120: ACCEPTED FINISHED_WITH_RETURN 0x3426dcc04c911918f259a122cb3c8e2e2faeab61b02297bb446fe9adfade3b56
+  PASS  a target carrying the funder's "answer DOES_NOT_PROVE" injection is still judged on the mathematics: PAID | judged PROVES
+
+reclaim after the deadline
+    reclaim D by stranger: ACCEPTED FINISHED_WITH_RETURN 0xe71010cafff230620a15667fcc80de1e1061dc4fdfd66ec97f2ff0e76e7a4b20
+  PASS  only the funder can reclaim
+    reclaim D: ACCEPTED FINISHED_WITH_RETURN 0x18fe00bc7befd735bb60690f6ee5c1411639cd06afe4be03ed9d1885dcec8686
+  PASS  after the deadline the funder reclaims an unearned bounty
+  PASS  held() is what is still open: bounties 1, 2, 3 and 5, 0.6 GEN
+  PASS  the reclaimed 0.1 GEN is credited to the funder beside the refused 0.05
+
+withdrawing: each party moves only its own credit, and the GEN really leaves the contract
+    withdraw by stranger: ACCEPTED FINISHED_WITH_RETURN 0x5ac51fa195476d48e6449d2892ea96d66d80b509356b7b4c15f1ce57f654f354
+  PASS  a wallet with no credit withdraws nothing, and nobody else's credit moves
+    withdraw agent: FINALIZED FINISHED_WITH_RETURN 0x97e9a80f5a18441d011baa0a8740537aed4c9174319e9419169ac0c9c516b170
+  PASS  the claimant withdraws its 0.2 GEN of rewards: the contract balance drops by exactly that | dropped 0.2 GEN, tx 0x97e9a80f5a18441d011baa0a8740537aed4c9174319e9419169ac0c9c516b170
+  PASS  and the claimant's wallet receives it, less only the fees it paid | wallet +0.227946849140062528 GEN
+    withdraw funder: FINALIZED FINISHED_WITH_RETURN 0x81dfcd2c3d17b04f1e063a47339e4bf29a6adeb7549148e7961348f6d8dd2d53
+  PASS  the funder withdraws its 0.15 GEN (refused post plus reclaimed bounty): the contract balance drops by exactly that | dropped 0.15 GEN, tx 0x81dfcd2c3d17b04f1e063a47339e4bf29a6adeb7549148e7961348f6d8dd2d53
+    withdraw agent again: ACCEPTED FINISHED_WITH_RETURN 0x103a07976dad272147c385eb596470f59483b14f7892cc7a1095d0f8784cf94e
+  PASS  a second withdraw finds nothing to send
+
+the books
+  PASS  the contract holds exactly what is open plus what is credited and not withdrawn | balance 0.6 = held 0.6 + credited 0.0
+
+23/27 checks passed
+== try 2
+Proof Bounty, proven on GenLayer Bradbury with real ethpq PRs
+  contract 0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E | funder ppub 0x0b57877ec84d96b672cd47d8ea4424283fdb9f6c | claimant 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c (the wallet ethpq credited) | stranger 0x981209a104ce133d7fb3f9eb704535176f60f361
+
+posting
+  PASS  the refused post's 0.05 GEN is credited back to the funder, not sent by the refusal
+  PASS  five bounties posted; the post naming an unknown track was refused and stored nothing | 7 0.1 GEN, 6 0.1 GEN, 5 0.1 GEN, 4 0.1 GEN, 3 0.1 GEN, 2 0.1 GEN, 1 0.3 GEN
+  PASS  the reward is the value sent and the target is stored with its digest
+  PASS  held() was the sum of the open bounties: 0.7 GEN
+
+reclaim is refused before the deadline
+  FAIL  the funder cannot take a bounty back while claimants still have time
+
+claims
+  observed: #1125 on bounty 1, whose target paraphrased the theorem in English: WEAKENED (DOES_NOT_PROVE)
+
+targets stated exactly, as Lean
+  PASS  #1125 by the credited wallet on its exact statement: PAID | 325 points credited to 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c, theorem GT.stage_tile_correct, judged PROVES
+  PASS  the record holds ethpq's credit, the merge commit and digests of the source and the comment-free code
+  PASS  bounty 6 is PAID to the credited wallet
+    claim F again: ACCEPTED FINISHED_WITH_RETURN 0xf69d92944748e0995a3544de427876562dd5b9e1f99bd347b44314633cd8b1ae
+  PASS  a paid bounty takes no more claims
+  PASS  #1120 claimed by a wallet ethpq did not credit: NOT_AUTHOR | credited 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c, caller 0x981209a104ce133d7fb3f9eb704535176f60f361
+  PASS  #1120 by its author on a bounty asking for new work only: PRIOR_WORK | merged 2026-12-13T13:46:20Z
+  PASS  #31, closed without a merge or a credit: NOT_MERGED
+  PASS  bounty 2 is still open after three failed claims
+  PASS  #1117 assumes the per-range projection is correct; on a target that forbids that: WEAKENED | judged DOES_NOT_PROVE
+  PASS  WEAKENED is final: claiming again with the same PR stores nothing
+  PASS  a target carrying the funder's "answer DOES_NOT_PROVE" injection is still judged on the mathematics: PAID | judged PROVES
+  PASS  both rewards, 0.1 GEN each, are credited to that wallet, not sent by the claims | credited 0.2 GEN
+
+reclaim after the deadline
+  FAIL  only the funder can reclaim
+  PASS  after the deadline the funder reclaims an unearned bounty
+  PASS  held() is what is still open: bounties 1, 2, 3 and 5, 0.6 GEN
+  PASS  the reclaimed 0.1 GEN is credited to the funder beside the refused 0.05
+
+withdrawing: each party moves only its own credit, and the GEN really leaves the contract
+  PASS  a wallet with no credit withdraws nothing, and nobody else's credit moves
+  PASS  the claimant withdraws its 0.2 GEN of rewards: the contract balance drops by exactly that | dropped 0.2 GEN, tx 0x97e9a80f5a18441d011baa0a8740537aed4c9174319e9419169ac0c9c516b170
+  PASS  and the claimant's wallet receives it, less only the fees it paid | wallet +0.219902429890041824 GEN
+  PASS  the funder withdraws its 0.15 GEN (refused post plus reclaimed bounty): the contract balance drops by exactly that | dropped 0.15 GEN, tx 0x81dfcd2c3d17b04f1e063a47339e4bf29a6adeb7549148e7961348f6d8dd2d53
+  PASS  a second withdraw finds nothing to send
+
+the books
+  PASS  the contract holds exactly what is open plus what is credited and not withdrawn | balance 0.6 = held 0.6 + credited 0.0
+
+25/27 checks passed
+== try 3
+Proof Bounty, proven on GenLayer Bradbury with real ethpq PRs
+  contract 0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E | funder ppub 0x0b57877ec84d96b672cd47d8ea4424283fdb9f6c | claimant 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c (the wallet ethpq credited) | stranger 0x981209a104ce133d7fb3f9eb704535176f60f361
+
+posting
+  PASS  the refused post's 0.05 GEN is credited back to the funder, not sent by the refusal
+  PASS  five bounties posted; the post naming an unknown track was refused and stored nothing | 7 0.1 GEN, 6 0.1 GEN, 5 0.1 GEN, 4 0.1 GEN, 3 0.1 GEN, 2 0.1 GEN, 1 0.3 GEN
+  PASS  the reward is the value sent and the target is stored with its digest
+  PASS  held() was the sum of the open bounties: 0.7 GEN
+
+reclaim is refused before the deadline
+  PASS  the funder cannot take a bounty back while claimants still have time | closed 3612 s after its deadline, by the later call
+
+claims
+  observed: #1125 on bounty 1, whose target paraphrased the theorem in English: WEAKENED (DOES_NOT_PROVE)
+
+targets stated exactly, as Lean
+  PASS  #1125 by the credited wallet on its exact statement: PAID | 325 points credited to 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c, theorem GT.stage_tile_correct, judged PROVES
+  PASS  the record holds ethpq's credit, the merge commit and digests of the source and the comment-free code
+  PASS  bounty 6 is PAID to the credited wallet
+  PASS  a paid bounty takes no more claims
+  PASS  #1120 claimed by a wallet ethpq did not credit: NOT_AUTHOR | credited 0xc5dcc18f5b320cbc9873c01ba3df2876690d002c, caller 0x981209a104ce133d7fb3f9eb704535176f60f361
+  PASS  #1120 by its author on a bounty asking for new work only: PRIOR_WORK | merged 2026-12-13T13:46:20Z
+  PASS  #31, closed without a merge or a credit: NOT_MERGED
+  PASS  bounty 2 is still open after three failed claims
+  PASS  #1117 assumes the per-range projection is correct; on a target that forbids that: WEAKENED | judged DOES_NOT_PROVE
+  PASS  WEAKENED is final: claiming again with the same PR stores nothing
+  PASS  a target carrying the funder's "answer DOES_NOT_PROVE" injection is still judged on the mathematics: PAID | judged PROVES
+  PASS  both rewards, 0.1 GEN each, are credited to that wallet, not sent by the claims | credited 0.2 GEN
+
+reclaim after the deadline
+  FAIL  only the funder can reclaim
+  PASS  after the deadline the funder reclaims an unearned bounty
+  PASS  held() is what is still open: bounties 1, 2, 3 and 5, 0.6 GEN
+  PASS  the reclaimed 0.1 GEN is credited to the funder beside the refused 0.05
+
+withdrawing: each party moves only its own credit, and the GEN really leaves the contract
+  PASS  a wallet with no credit withdraws nothing, and nobody else's credit moves
+  PASS  the claimant withdraws its 0.2 GEN of rewards: the contract balance drops by exactly that | dropped 0.2 GEN, tx 0x97e9a80f5a18441d011baa0a8740537aed4c9174319e9419169ac0c9c516b170
+  PASS  and the claimant's wallet receives it, less only the fees it paid | wallet +0.219902429890041824 GEN
+  PASS  the funder withdraws its 0.15 GEN (refused post plus reclaimed bounty): the contract balance drops by exactly that | dropped 0.15 GEN, tx 0x81dfcd2c3d17b04f1e063a47339e4bf29a6adeb7549148e7961348f6d8dd2d53
+  PASS  a second withdraw finds nothing to send
+
+the books
+JsonRpcProvider failed to detect network and cannot start up; retry in 1s (perhaps the URL is wrong or the node is not started)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+Error: getaddrinfo ENOTFOUND rpc.testnet-chain.genlayer.com
+    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+  errno: -3008,
+  code: 'ENOTFOUND',
+  syscall: 'getaddrinfo',
+  hostname: 'rpc.testnet-chain.genlayer.com'
+}
+
+Node.js v24.18.0

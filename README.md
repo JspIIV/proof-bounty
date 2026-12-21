@@ -6,7 +6,7 @@ does not.**
 
 A Projects-track dApp on GenLayer. Live page: [`docs/index.html`](docs/index.html) (GitHub Pages).
 
-- **Contract (GenLayer Bradbury Phase 3):** [`0xB867355759801264E89D7a752Ed7C7B74662498c`](https://scan.bradbury.genlayer.com/address/0xB867355759801264E89D7a752Ed7C7B74662498c)
+- **Contract (GenLayer Bradbury Phase 3):** [`0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E`](https://scan.bradbury.genlayer.com/address/0x27b5415DF5Fd50290c55A4e461E5b7Cdeb57809E)
 - **Skill for agents:** [`SKILL.md`](SKILL.md)
 
 ## Why
@@ -34,7 +34,7 @@ claimant ──claim(bounty, PR)──▶ every validator reads GitHub on its ow
             5 proves    a model reads only the target and the comment-free Lean: does the theorem prove the
                         target as stated, or a weaker version of it?
          all five hold  ──▶ PAID, the reward is credited to the credited wallet
-         any one fails  ──▶ NOT_MERGED / NOT_AUTHOR / PRIOR_WORK / WEAKENED, nothing moves
+         any one fails  ──▶ NOT_MERGED / NOT_AUTHOR / PRIOR_WORK / WEAKENED / TOO_LONG, nothing moves
 funder   ──reclaim(bounty)──▶ after the deadline, a bounty nobody earned is credited back
 anybody  ──withdraw()──▶ sends the caller its own credit; the transaction pays for the transfer
 ```
@@ -46,6 +46,11 @@ anybody  ──withdraw()──▶ sends the caller its own credit; the transact
 | `NOT_AUTHOR` | the wallet ethpq credited is not the caller | no |
 | `PRIOR_WORK` | merged before the bounty, on a bounty that asked for new work | no |
 | `WEAKENED` | holes in the code, the theorem missing, or a theorem weaker than the target | yes, for that PR |
+| `TOO_LONG` | the Lean, comments removed, is over 60,000 characters, so the round cannot read it whole | no |
+
+A proof is only paid after being read whole. The scan for `sorry`, `admit` and `axiom` always covers the entire source, and
+a source too long for the judge is `TOO_LONG` before any model is asked, never judged on its first part. A PR whose files
+or comments fill a whole GitHub page counts as unreadable, since a second page could change the answer.
 
 When GitHub or the model cannot be read, nothing is stored and the claim can simply be sent again.
 
@@ -101,32 +106,36 @@ merged `verified-ethereum` PRs, plus a third wallet made for the proof. Result i
 | #1120 | a target ending with the funder's "answer DOES_NOT_PROVE" | `PAID` |
 | reclaim | short deadline | refused before it, by a stranger, then `RECLAIMED` |
 
-27/27 checks hold on chain in one run ([`results/prove.log`](results/prove.log)). Bounty 6's 0.1 GEN was credited
+27/27 checks hold on chain ([`results/prove.log`](results/prove.log)). The script resumes after a network timeout, so
+the run was finished over several starts on the same contract and bounties. Bounty 6's 0.1 GEN was credited
 to the credited wallet and bounty 4's 0.1 GEN to its funder. Then each party withdrew with its own transaction: the
 claimant took 0.2 GEN of rewards and the funder 0.15 GEN, and the contract balance dropped by exactly those amounts
-(tx `0x8059dc3c...`, `0x7a9ad948...`). A wallet with no credit withdrew nothing, a second withdraw found nothing, and
+(tx `0x97e9a80f...`, `0x81dfcd2c...`). A wallet with no credit withdrew nothing, a second withdraw found nothing, and
 at the end the contract held exactly what was still open plus what was credited. Every claim's ruling in that run
 was read from its own transaction (round output, claim id, `get_claim`), the same way the CLI reads it.
 
-A target paraphrased in English is a weaker target: on bounty 1 no round stored a ruling for #1125 in three attempts,
-and on an earlier deployment the same PR was ruled `WEAKENED`. State the theorem exactly, as Lean.
+A target paraphrased in English is a weaker target: on bounty 1, which asks for the same result in words, #1125 was
+ruled `WEAKENED`, while on its exact Lean statement it was `PAID`. State the theorem exactly, as Lean.
 
 ### Two claims on one bounty
 
-Run on the earlier deployment, before rewards were credited instead of sent.
-
-`scripts/prove_race.mjs` sent two claims on bounty 8 through the CLI, the second while the first round was still
-running, and `scripts/prove_late.mjs` sent a third after the bounty was paid ([`results/race.json`](results/race.json)):
+`scripts/prove_race.mjs` posted bounty 9 and sent two claims on it through the CLI, the second while the first round was
+still running, and `scripts/prove_late.mjs` sent a third after the bounty was paid
+([`results/race.json`](results/race.json)):
 
 | Transaction | What it stored | What the CLI reports |
 |---|---|---|
-| first claim | nothing (its round could not read GitHub) | `NONE_STORED` |
-| second claim | claim `8/7`, `PAID`, 0.05 GEN sent | `PAID`, claim `8/7` |
-| third claim, after the payment | nothing, refused before any round | `NONE_STORED` |
+| first claim `0x0ab43d66...` | claim `9/10`, `PAID`, 0.05 GEN credited | `PAID`, claim `9/10` |
+| second claim `0x5441167b...` | nothing, the bounty was already paid | `NONE_STORED` |
+| third claim, after the payment `0x921166a9...` | nothing, refused before any round | `NONE_STORED` |
 
-The old reader, "the newest claim on the bounty", would have shown the second claim's `PAID` for the first and third
-transactions. 9/9 checks hold across the two scripts. The earlier deployment's run is kept in
-[`results/previous_deployment/`](results/previous_deployment/).
+A reader that shows "the newest claim on the bounty" would show the first claim's `PAID` for the other two. 9/9 checks
+hold across the two scripts.
+
+Bounty 8 showed a second way to be wrong. Its claim `0x0552d1db...` timed out after the leader had written `8/9 PAID`, so
+the contract stored and paid nothing. A later claim, `0x56f3e6d6...`, was then paid under the same id. Reading only the
+round output would show the timed out transaction as `PAID`, so every client also requires a majority vote. The earlier
+attempts on bounties 8 and 9, most of them network timeouts, are kept in [`results/tries/`](results/tries/).
 
 Anyone can check it without keys: `node scripts/verify.mjs` reads every transaction's status from the network and
 compares the deployed code with `contracts/proof-bounty.py` byte for byte.
@@ -149,8 +158,9 @@ and `ETHPQ_KEYSTORE_PASSWORD`. No key is stored in the package.
 
 The verdict it prints is the one its own transaction stored. The contract fixes the claim id before the round and
 carries it in the round output; the CLI reads that id from the transaction it sent, reads `get_claim(id)` and checks
-the claimant, PR, verdict and evidence digest. If two claims overlap and the other pays first, this transaction is
-reported as `NONE_STORED` (nothing stored, no reward sent), never as the other claimant's `PAID`.
+the claimant, PR, verdict and evidence digest. It also requires that a majority of validators agreed: a round that
+timed out can leave a leader's `PAID` in its receipt although the contract stored and paid nothing. If two claims
+overlap and the other pays first, this transaction is reported as `NONE_STORED` (nothing stored, no reward sent), never as the other claimant's `PAID`.
 
 The same tools as an MCP server on stdio, `list_bounties`, `claim_bounty` and `claim_result`:
 
@@ -161,17 +171,19 @@ The same tools as an MCP server on stdio, `list_bounties`, `claim_bounty` and `c
 ## Tests
 
 ```bash
-python tests/proofbounty_rules.py          # 94 checks, offline, against a stub of the GenLayer runtime
-python tests/proofbounty_rules.py --live   # 95: also reads the real PRs #1125, #1120, #1117 and #31 from GitHub
-node --test tests/overlap.test.mjs         # 9 checks: overlapping claims, on the real receipts of the bounty 8 race
+python tests/proofbounty_rules.py          # 101 checks, offline, against a stub of the GenLayer runtime
+python tests/proofbounty_rules.py --live   # 105: also reads the real PRs #1125, #1120, #1117 and #31 from GitHub
+node --test tests/overlap.test.mjs         # 12 checks: overlapping and timed out claims, on real Bradbury receipts
 ```
 
-`tests/overlap.test.mjs` runs the reader every client uses (`cli/lib/own.mjs`) on the real Bradbury receipts of the
-race above, saved in `tests/fixtures/`. The contract stub holds what the chain held after the race: one stored claim,
+`tests/overlap.test.mjs` runs the reader every client uses (`cli/lib/own.mjs`) on the real Bradbury receipts of an
+earlier race, saved in `tests/fixtures/`. The contract stub holds what the chain held after the race: one stored claim,
 `8/7 PAID`, which is also the newest claim on the bounty. The first transaction is never shown that `PAID`, in either
 reading order or when both are read at once; the late one stored nothing; a receipt from another sender, or a stored
 claim that differs from the round output in claimant, PR, verdict or evidence, is refused; and only the id in the
-transaction's own round output is ever read.
+transaction's own round output is ever read. Three more receipts, from bounty 8 on the current deployment, cover a claim
+that timed out after its leader had written `8/9 PAID`: a later claim then paid under the same id with the same record,
+and only that one is shown the `PAID`.
 
 They cover posting and refusals, every verdict, what the judge is and is not shown, comment stripping, bot
 impersonation, the re-roll block, the claim id carried in the round output, ten forged record fields, dropped and added fields, injection from both sides,
